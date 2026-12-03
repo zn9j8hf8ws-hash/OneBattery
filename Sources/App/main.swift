@@ -100,7 +100,9 @@ if args.count > 1 && args[1] == "--device-pack-status" {
     let pack = HIDRuleRegistry.currentPack
     print("协议库版本:", pack.version)
     print("来源:", HIDRuleRegistry.currentSource)
-    print("设备数:", pack.devices.count)
+    print("内置设备数:", pack.devices.count)
+    print("声明式协议设备记录数:", DeclarativeFamilyRegistry.shared.deviceCount)
+    print("当前协议设备记录总数:", HIDRuleRegistry.availableDeviceCount)
     print("禁用数:", pack.disabled.count)
     exit(0)
 }

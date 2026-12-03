@@ -420,7 +420,7 @@ struct SettingsView: View {
                     .disabled(checkingPack || !DevicePackUpdateConfig.isConfigured)
                 }
                 Text("v\(HIDRuleRegistry.currentPack.version) · "
-                     + "\(HIDRuleRegistry.currentPack.devices.count) 个设备 · "
+                     + "\(HIDRuleRegistry.availableDeviceCount) 个协议设备记录 · "
                      + HIDRuleRegistry.currentSource)
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
@@ -449,7 +449,7 @@ struct SettingsView: View {
                 Text("OneBattery")
                 Spacer()
                 Text(Bundle.main.object(
-                    forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.1")
+                    forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2.0")
                     .foregroundStyle(.secondary)
             }
             .font(.system(size: 11))

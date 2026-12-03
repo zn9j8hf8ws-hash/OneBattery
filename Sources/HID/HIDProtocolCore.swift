@@ -51,22 +51,38 @@ struct DeviceReading: Codable, Identifiable, Sendable {
 }
 
 typealias ExchangeFn = (_ payload: [UInt8], _ reportID: UInt8, _ timeout: Double) -> [UInt8]?
+typealias FrameTransferFn = (
+    _ payload: [UInt8],
+    _ outputReportID: UInt8,
+    _ inputReportID: UInt8,
+    _ timeout: Double
+) -> [UInt8]?
+typealias InputReadFn = (
+    _ reportID: UInt8,
+    _ timeout: Double
+) -> [UInt8]?
 typealias FeatureGetFn = (_ reportID: UInt8, _ length: Int) -> [UInt8]?
 typealias FeatureSetFn = (_ payload: [UInt8], _ reportID: UInt8) -> Bool
 
 struct HIDDeviceIO {
     let exchange: ExchangeFn
+    let transferFrame: FrameTransferFn?
+    let readInputFrame: InputReadFn?
     let getFeature: FeatureGetFn?
     let setFeature: FeatureSetFn?
     let productName: String
 
     init(
         exchange: @escaping ExchangeFn,
+        transferFrame: FrameTransferFn? = nil,
+        readInputFrame: InputReadFn? = nil,
         getFeature: FeatureGetFn? = nil,
         setFeature: FeatureSetFn? = nil,
         productName: String = ""
     ) {
         self.exchange = exchange
+        self.transferFrame = transferFrame
+        self.readInputFrame = readInputFrame
         self.getFeature = getFeature
         self.setFeature = setFeature
         self.productName = productName

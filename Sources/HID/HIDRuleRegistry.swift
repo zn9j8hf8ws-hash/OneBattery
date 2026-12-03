@@ -56,7 +56,12 @@ enum HIDRuleRegistry {
                 matched.append(FixedReportProtocol(definition: definition))
             case .razerFeature:
                 matched.append(RazerFeatureProtocol(definition: definition))
+            case .declarativeFamily:
+                break
             }
+        }
+        if matched.isEmpty {
+            return DeclarativeFamilyRegistry.shared.protocols(matching: context)
         }
         return matched
     }
@@ -73,5 +78,9 @@ enum HIDRuleRegistry {
             state.pack = active.pack
             state.source = active.source
         }
+    }
+
+    static var availableDeviceCount: Int {
+        currentPack.devices.count + DeclarativeFamilyRegistry.shared.deviceCount
     }
 }

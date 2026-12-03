@@ -40,7 +40,7 @@ struct FixedReportProtocol: HIDProtocol {
         case .weikavNut75:
             return [0xAA, 0x10, 0x30, 0x00, 0x00, 0x00, 0x01]
                 + [UInt8](repeating: 0, count: 57)
-        case .compx17, .mchoseGLW, .razerFeature:
+        case .compx17, .mchoseGLW, .razerFeature, .declarativeFamily:
             return []
         }
     }
@@ -52,7 +52,7 @@ struct FixedReportProtocol: HIDProtocol {
         case .flydigi: return 0x03
         case .delux17: return 0x08
         case .weikavNut75: return 0x00
-        case .compx17, .mchoseGLW, .razerFeature: return 0
+        case .compx17, .mchoseGLW, .razerFeature, .declarativeFamily: return 0
         }
     }
 
@@ -123,7 +123,7 @@ struct FixedReportProtocol: HIDProtocol {
                   (1...100).contains(Int(data[25])) else { return nil }
             return (Int(data[25]), nil, "\(displayName) | 2.4G 无线")
 
-        case .compx17, .mchoseGLW, .razerFeature:
+        case .compx17, .mchoseGLW, .razerFeature, .declarativeFamily:
             return nil
         }
     }

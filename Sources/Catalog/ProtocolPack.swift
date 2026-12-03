@@ -50,6 +50,7 @@ enum ProtocolAdapterID: String, Codable, Sendable {
     case delux17
     case weikavNut75
     case razerFeature
+    case declarativeFamily
 }
 
 struct ProtocolDeviceMatch: Codable, Sendable {

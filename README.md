@@ -30,6 +30,13 @@ The runtime HID registry currently contains these explicit read-only profiles:
 - WEIKAV NUT75 / `0C45:FEF9`
 - Razer 91-byte Feature Report family / `1532:*`
 
+In addition to those native Swift adapters, 32 MyFinder declarative protocol
+families are executed by a shared Swift protocol engine. They provide 144
+device/interface records, including ASUS ROG, Razer headsets, XIBERIA,
+Rongyuan receivers, EWEADN, Dareu, Ninjutso, Logitech G325 and other families.
+These are protocol records, not a claim that every listed model has been
+verified on macOS hardware.
+
 System Bluetooth accessories with a battery level are also supported through
 `pmset -g accps`. The larger `Resources/compatibility.json` file is a catalog and
 does not mean every listed reader is implemented in this native app.
@@ -37,6 +44,10 @@ does not mean every listed reader is implemented in this native app.
 Runtime HID support is selected by `Resources/device-pack.json`. A protocol
 pack can only add entries for adapters compiled into the app; it cannot carry
 arbitrary commands or executable code.
+
+Declarative family files live in `Resources/declarative-families/`. They support
+read-only Output, Feature, FeatureGet and listen-only exchanges, exact report
+shape checks, checksums, online gates, asleep replies and response variants.
 
 Each protocol implementation lives under `Sources/HID/Protocols/`. Drivers
 control their own query cooldown: MCHOSE GLW waits at least 10 minutes after a

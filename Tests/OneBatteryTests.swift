@@ -174,6 +174,48 @@ final class OneBatteryTests: XCTestCase {
         XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 9)
     }
 
+    func testDeclarativeFamilyProtocolsAreLoaded() {
+        XCTAssertGreaterThanOrEqual(
+            DeclarativeFamilyRegistry.shared.deviceCount, 100)
+    }
+
+    func testDeclarativeFamilyMatchesAndParsesXiberiaT10() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x36F9,
+            productID: 0xF001,
+            usagePage: 0xFF90,
+            usage: 0x0001,
+            inputBytes: 64,
+            outputBytes: 64,
+            productName: "XIBERIA T10 Wireless")
+        let rules = HIDRuleRegistry.rules(context)
+        XCTAssertEqual(rules.count, 1)
+        let rule = try XCTUnwrap(rules.first)
+
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                if payload.starts(with: [0x55, 0x65, 0x00]) {
+                    return nil
+                }
+                guard payload.starts(with: [0x55, 0x10, 0x01]) else {
+                    return nil
+                }
+                var frame = [UInt8](repeating: 0, count: 64)
+                frame[0] = 0x55
+                frame[1] = 0x10
+                frame[2] = 0x01
+                frame[4] = 0x01
+                frame[7] = 77
+                return frame
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 77)
+        XCTAssertEqual(reading.kind, .headphone)
+    }
+
     func testDeviceReadingCacheRoundTrip() throws {
         let reading = DeviceReading(
             id: "test-device",

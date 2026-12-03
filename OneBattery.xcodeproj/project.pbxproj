@@ -17,6 +17,7 @@
 		2515A47798AB02E6E814B24B /* BatteryEstimateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C2839CE8083C7D15D78D8A /* BatteryEstimateTests.swift */; };
 		26D8F0371A9DB17FA0585E23 /* FixedReportProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6442822F33306E98E10ECC /* FixedReportProtocol.swift */; };
 		2AEA436F59981043063100BC /* MCHOSEGLWProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */; };
+		2C344D12E36565A6026917FE /* DeclarativeFamilyProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92BF7E375E45E3E911576B5D /* DeclarativeFamilyProtocol.swift */; };
 		2EFC3320F9B466DA0D9D8073 /* HIDRuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18901A6DFA8E557E182D0D44 /* HIDRuleRegistry.swift */; };
 		31AAA94CB21F920B4F355717 /* compatibility.json in Resources */ = {isa = PBXBuildFile; fileRef = 7900211E7F49A598A29F6EBF /* compatibility.json */; };
 		3311147323EF5F95126EAEFA /* DeviceReadingMerger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C161E307C373A14E9ECE816 /* DeviceReadingMerger.swift */; };
@@ -34,6 +35,7 @@
 		80C0DA83FB94C244EA0A0D89 /* FlydigiProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC1E65DF61DD18F24731F7D0 /* FlydigiProtocolTests.swift */; };
 		8C5858A4D35E728E9B57BA59 /* Compx17Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18CAD9343FFF5B401E1C65FE /* Compx17Protocol.swift */; };
 		9304EACA9696C60E2A9B0E12 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1549465ADFBD8B6D70E7ABF5 /* WidgetSnapshot.swift */; };
+		9E3F7821445D1A01AB8E3430 /* declarative-families in Resources */ = {isa = PBXBuildFile; fileRef = 5E92F94003547AB77E66052D /* declarative-families */; };
 		AC7FA6A88AAF4F64C69413F4 /* ReadingHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5438003847C5F23CDB077676 /* ReadingHistory.swift */; };
 		AD5A2C837DE7CB95E21C16F2 /* WeikavNut75ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD6E65E69CF35BFF4777205 /* WeikavNut75ProtocolTests.swift */; };
 		ADC69D2360E6A69C4FFF7062 /* Compx17ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108B7DF8502F3754076BF288 /* Compx17ProtocolTests.swift */; };
@@ -45,6 +47,7 @@
 		C4D0339C035DCF78987712CF /* Delux17ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B23203F58534DF09C7EC7F9 /* Delux17ProtocolTests.swift */; };
 		C9EDC3282DBC4C63C30512E3 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D0B1106A0F59ECEFCDA0AD90 /* LICENSE.txt */; };
 		CAC66787AD6F94C8912AAE86 /* DevicePackUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF83F2E92C07860BAAAC9AC /* DevicePackUpdater.swift */; };
+		CB8CB5C18B668F9E96D29C6C /* upstream-licenses in Resources */ = {isa = PBXBuildFile; fileRef = 39A17D249FABE0DD630BB8BA /* upstream-licenses */; };
 		CC4397041B528019B5C85A9B /* DeviceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76159CA4409B708B8D3EA47F /* DeviceStore.swift */; };
 		CF749B50C19733E8DB29A5CB /* ProtocolTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4281BE7784B6AF27ED70260B /* ProtocolTestSupport.swift */; };
 		CF9C86653561C12FB91E18F8 /* AudioController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E578BED65761AD811C1EC5A8 /* AudioController.swift */; };
@@ -106,6 +109,7 @@
 		2C53B6EC18EB818EE0F6A08C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		2DD6E65E69CF35BFF4777205 /* WeikavNut75ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeikavNut75ProtocolTests.swift; sourceTree = "<group>"; };
 		3635C95AC705CEFBD507705D /* BuiltInProtocolDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInProtocolDefinitions.swift; sourceTree = "<group>"; };
+		39A17D249FABE0DD630BB8BA /* upstream-licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "upstream-licenses"; path = "Resources/upstream-licenses"; sourceTree = SOURCE_ROOT; };
 		4281BE7784B6AF27ED70260B /* ProtocolTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolTestSupport.swift; sourceTree = "<group>"; };
 		4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RazerFeatureProtocol.swift; sourceTree = "<group>"; };
 		4BA09074C38ADC97B2BC31F1 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -116,6 +120,7 @@
 		54B63AEA9B7C72B47EB914D8 /* AudioSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSection.swift; sourceTree = "<group>"; };
 		55B654361E47CF72AB162A69 /* ReadingCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingCache.swift; sourceTree = "<group>"; };
 		5D528371D816FEE986C094DC /* OneBatteryWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OneBatteryWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E92F94003547AB77E66052D /* declarative-families */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "declarative-families"; path = "Resources/declarative-families"; sourceTree = SOURCE_ROOT; };
 		612F5BEC6472C4AE6D013221 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		61DA7109837E82BE15126CF3 /* DeviceLayouts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceLayouts.swift; sourceTree = "<group>"; };
 		64DFC6713E9FD4BAE07E81F0 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
@@ -124,6 +129,7 @@
 		76159CA4409B708B8D3EA47F /* DeviceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceStore.swift; sourceTree = "<group>"; };
 		7900211E7F49A598A29F6EBF /* compatibility.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = compatibility.json; sourceTree = "<group>"; };
 		8EFEBE42A8BA82B0BAD946FF /* DeviceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCatalog.swift; sourceTree = "<group>"; };
+		92BF7E375E45E3E911576B5D /* DeclarativeFamilyProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeclarativeFamilyProtocol.swift; sourceTree = "<group>"; };
 		996EC8B2B20278D815BFE6CC /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
 		A41871E995FE2517B5531745 /* device-pack.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "device-pack.json"; sourceTree = "<group>"; };
 		A89617C4B25CABDC9E8D4011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -166,9 +172,11 @@
 			children = (
 				A89617C4B25CABDC9E8D4011 /* Assets.xcassets */,
 				7900211E7F49A598A29F6EBF /* compatibility.json */,
+				5E92F94003547AB77E66052D /* declarative-families */,
 				A41871E995FE2517B5531745 /* device-pack.json */,
 				015BBB3577BDAB1BB28092CA /* fixtures */,
 				D0B1106A0F59ECEFCDA0AD90 /* LICENSE.txt */,
+				39A17D249FABE0DD630BB8BA /* upstream-licenses */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -249,6 +257,7 @@
 			isa = PBXGroup;
 			children = (
 				18CAD9343FFF5B401E1C65FE /* Compx17Protocol.swift */,
+				92BF7E375E45E3E911576B5D /* DeclarativeFamilyProtocol.swift */,
 				FA6442822F33306E98E10ECC /* FixedReportProtocol.swift */,
 				F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */,
 				4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */,
@@ -416,8 +425,10 @@
 				C9EDC3282DBC4C63C30512E3 /* LICENSE.txt in Resources */,
 				D0CBDF976992F95813B680E5 /* THIRD_PARTY_NOTICES.md in Resources */,
 				31AAA94CB21F920B4F355717 /* compatibility.json in Resources */,
+				9E3F7821445D1A01AB8E3430 /* declarative-families in Resources */,
 				B28F3522571ECE6EA12E055C /* device-pack.json in Resources */,
 				5442624F18764AAE1E2774AF /* fixtures in Resources */,
+				CB8CB5C18B668F9E96D29C6C /* upstream-licenses in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -463,6 +474,7 @@
 				BFC45042DDA3893284988B1F /* BuiltInProtocolDefinitions.swift in Sources */,
 				8C5858A4D35E728E9B57BA59 /* Compx17Protocol.swift in Sources */,
 				E2839B2E5C1CC13C530518A8 /* ContentView.swift in Sources */,
+				2C344D12E36565A6026917FE /* DeclarativeFamilyProtocol.swift in Sources */,
 				73F03908CA53B4F46DE65B43 /* DeviceCatalog.swift in Sources */,
 				3A66208CBEB6B1C5E7681A30 /* DeviceLayouts.swift in Sources */,
 				CAC66787AD6F94C8912AAE86 /* DevicePackUpdater.swift in Sources */,
@@ -593,7 +605,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -613,7 +625,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -662,7 +674,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -676,7 +688,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = NO;
@@ -756,7 +768,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -770,7 +782,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

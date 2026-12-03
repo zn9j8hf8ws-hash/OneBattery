@@ -338,6 +338,14 @@ private final class HIDProbe {
             exchange: { [weak self] payload, reportID, timeout in
                 self?.exchange(payload, reportID: reportID, timeout: timeout)
             },
+            transferFrame: { [weak self] payload, outputID, inputID, timeout in
+                self?.transferFrame(
+                    payload, outputID: outputID,
+                    inputID: inputID, timeout: timeout)
+            },
+            readInputFrame: { [weak self] reportID, timeout in
+                self?.readInputFrame(reportID: reportID, timeout: timeout)
+            },
             getFeature: { [weak self] reportID, length in
                 self?.getFeature(reportID: reportID, length: length)
             },
@@ -359,18 +367,64 @@ private final class HIDProbe {
 
     private func exchange(_ payload: [UInt8], reportID: UInt8,
                           timeout seconds: Double) -> [UInt8]? {
+        performOutput(
+            payload, outputID: reportID,
+            inputID: reportID, timeout: seconds,
+            includeInputReportID: false)
+    }
+
+    private func transferFrame(
+        _ payload: [UInt8],
+        outputID: UInt8,
+        inputID: UInt8,
+        timeout seconds: Double
+    ) -> [UInt8]? {
+        performOutput(
+            payload, outputID: outputID,
+            inputID: inputID, timeout: seconds,
+            includeInputReportID: true)
+    }
+
+    private func performOutput(
+        _ payload: [UInt8],
+        outputID: UInt8,
+        inputID: UInt8,
+        timeout seconds: Double,
+        includeInputReportID: Bool
+    ) -> [UInt8]? {
         gotReply = false
         reply = []
-        expectedReportID = UInt32(reportID)
+        expectedReportID = UInt32(inputID)
         let result = IOHIDDeviceSetReport(
-            target, kIOHIDReportTypeOutput, CFIndex(reportID),
+            target, kIOHIDReportTypeOutput, CFIndex(outputID),
             payload, payload.count)
         guard result == kIOReturnSuccess else { return nil }
         let end = CFAbsoluteTimeGetCurrent() + seconds
         while !gotReply && CFAbsoluteTimeGetCurrent() < end {
             CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, true)
         }
-        return gotReply ? reply : nil
+        guard gotReply else { return nil }
+        if includeInputReportID, inputID != 0 {
+            return [inputID] + reply
+        }
+        return reply
+    }
+
+    private func readInputFrame(
+        reportID: UInt8, timeout seconds: Double
+    ) -> [UInt8]? {
+        gotReply = false
+        reply = []
+        expectedReportID = reportID == 0 ? nil : UInt32(reportID)
+        let end = CFAbsoluteTimeGetCurrent() + seconds
+        while !gotReply && CFAbsoluteTimeGetCurrent() < end {
+            CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, true)
+        }
+        guard gotReply else { return nil }
+        if reportID != 0 {
+            return [reportID] + reply
+        }
+        return reply
     }
 
     private func setFeature(_ payload: [UInt8], reportID: UInt8) -> Bool {
@@ -392,7 +446,8 @@ private final class HIDProbe {
 
     private func handleInput(reportID: UInt32, report: UnsafeMutablePointer<UInt8>,
                              length: CFIndex) {
-        guard length > 0, reportID == expectedReportID else { return }
+        guard length > 0 else { return }
+        if let expectedReportID, reportID != expectedReportID { return }
         reply = Array(UnsafeBufferPointer(start: report, count: Int(length)))
         gotReply = true
     }

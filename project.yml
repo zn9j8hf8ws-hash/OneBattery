@@ -13,8 +13,8 @@ configs:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.1.1"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "4"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
     GENERATE_INFOPLIST_FILE: "YES"
@@ -32,6 +32,10 @@ targets:
       - path: Sources
       - path: Shared
       - path: Resources/Assets.xcassets
+      - path: Resources/declarative-families
+        type: folder
+      - path: Resources/upstream-licenses
+        type: folder
       - path: Resources/compatibility.json
         type: file
       - path: Resources/device-pack.json
