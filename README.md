@@ -11,14 +11,35 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is ad-hoc signed but not notarized by Apple. macOS may block
-the first launch. If that happens, verify the download checksum, then allow the
-app from System Settings > Privacy & Security > Open Anyway. Do not bypass the
-warning for a file obtained from an untrusted source.
+The current release is OneBattery 1.2.0 (build 4). The universal app bundle
+contains both Apple silicon and Intel slices.
+
+The build is ad-hoc signed but not notarized by Apple. macOS may block the first
+launch. If that happens, verify the download checksum, then allow the app from
+System Settings > Privacy & Security > Open Anyway. Do not bypass the warning
+for a file obtained from an untrusted source.
+
+## What's New In 1.2.0
+
+- Added Logitech HID++ 2.0 support for compatible receivers, mice and headsets.
+- Added HyperX Cloud II, Cloud III and Cloud II Core wireless headset support.
+- Added 37 declarative protocol families containing 158 device/interface
+  records, including ASUS ROG, Razer headsets, XIBERIA, Rongyuan, EWEADN,
+  Dareu, Ninjutso and other families.
+- Added additional VGN, AULA and CHERRY protocol coverage.
+- Refined the menu panel and Settings, removed the unused audio controls, and
+  improved local installation so the existing app bundle is replaced.
+
+See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 
 ## Current Device Support
 
-The runtime HID registry currently contains these explicit read-only profiles:
+The current source registry evaluates 18 native Swift protocol definitions and
+37 declarative protocol families containing 158 device/interface records, for
+176 protocol device/interface records in total. These records are not a claim
+that every listed model has been verified on macOS hardware.
+
+The native Swift definitions provide these explicit read-only profiles:
 
 - VGN F1 / `3554:F503`
 - MCHOSE K99 V3 / `3837:3033`
@@ -34,12 +55,9 @@ The runtime HID registry currently contains these explicit read-only profiles:
 - HyperX Cloud II Core Wireless / `03F0:0995`, `03F0:0795`
 - Logitech HID++ 2.0 receivers and devices / `046D:*`
 
-In addition to those native Swift adapters, 37 MyFinder declarative protocol
-families are executed by a shared Swift protocol engine. They provide 158
-device/interface records, including ASUS ROG, Razer headsets, XIBERIA,
-Rongyuan receivers, EWEADN, Dareu, Ninjutso, Logitech G325 and other families.
-These are protocol records, not a claim that every listed model has been
-verified on macOS hardware.
+The declarative families are executed by a shared Swift protocol engine and
+include ASUS ROG, Razer headsets, XIBERIA, Rongyuan receivers, EWEADN, Dareu,
+Ninjutso, Logitech G325 and other families.
 
 System Bluetooth accessories with a battery level are also supported through
 `pmset -g accps`. The larger `Resources/compatibility.json` file is a catalog and
@@ -146,11 +164,11 @@ The app verifies the manifest, SHA256 and Ed25519 signature before atomically
 installing the pack. A downloaded pack cannot add code, lower its version or
 enable an adapter that is not compiled into OneBattery.
 
-To publish automatically from this repository, add the Base64 value of
+To publish manually from this repository, add the Base64 value of
 `device-pack-private-key.txt` as the `DEVICE_PACK_PRIVATE_KEY_BASE64` Actions
-secret. The workflow `.github/workflows/publish-device-pack.yml` verifies the
-project and publishes a `device-pack` prerelease whenever the pack changes.
-Point the app at:
+secret. The workflow `.github/workflows/publish-device-pack.yml` is intentionally
+manual: it verifies the project and publishes a `device-pack` prerelease only
+when a maintainer starts the `Publish Device Pack` workflow. Point the app at:
 
 ```text
 https://github.com/OWNER/REPOSITORY/releases/download/device-pack/device-pack-manifest.json
