@@ -25,9 +25,17 @@ struct RingCard: View {
                 HStack(spacing: 4) {
                     Text(reading.name)
                         .font(.system(size: 13, weight: .medium))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     if reading.charging == true {
                         Image(systemName: "bolt.fill")
                             .font(.system(size: 9)).foregroundStyle(.green)
+                    }
+                    if reading.state != .live {
+                        Text(reading.state.label)
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                 }
                 Text(reading.detail)
@@ -56,6 +64,8 @@ struct BarCard: View {
                     .foregroundStyle(levelColor(reading.level))
                 Text(reading.name)
                     .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Spacer()
                 if reading.charging == true {
                     Image(systemName: "bolt.fill")
@@ -98,6 +108,7 @@ struct GridCard: View {
             Text(reading.name)
                 .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)
+                .truncationMode(.tail)
             Text(reading.level.map { "\($0)%" } ?? "--")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(levelColor(reading.level))
@@ -105,6 +116,12 @@ struct GridCard: View {
             if reading.charging == true {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: 9)).foregroundStyle(.green)
+            }
+            if reading.state != .live {
+                Text(reading.state.label)
+                    .font(.system(size: 8, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity)

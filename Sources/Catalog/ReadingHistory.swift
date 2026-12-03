@@ -82,6 +82,12 @@ enum ReadingHistoryStore {
             .map(\.level)
     }
 
+    static func clear() {
+        lock.lock()
+        defer { lock.unlock() }
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
     private static func limitPerDevice(
         _ samples: [ReadingHistorySample]
     ) -> [ReadingHistorySample] {

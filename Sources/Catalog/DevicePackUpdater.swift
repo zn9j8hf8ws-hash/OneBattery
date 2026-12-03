@@ -18,6 +18,10 @@ enum DevicePackUpdateConfig {
         guard let value else { return nil }
         return Data(base64Encoded: value)
     }
+
+    static var isConfigured: Bool {
+        feedURL != nil && publicKey != nil
+    }
 }
 
 struct DevicePackUpdateManifest: Codable {

@@ -6,6 +6,16 @@ enum DeviceState: String, Codable, Sendable {
     case asleep
     case offline
     case unavailable
+
+    var label: String {
+        switch self {
+        case .live: return "实时"
+        case .stale: return "上次读数"
+        case .asleep: return "设备休眠"
+        case .offline: return "设备离线"
+        case .unavailable: return "暂不可用"
+        }
+    }
 }
 
 enum DeviceSource: String, Codable, Sendable {

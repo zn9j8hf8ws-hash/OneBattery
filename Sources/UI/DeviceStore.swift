@@ -3,6 +3,21 @@ import UserNotifications
 import WidgetKit
 import Combine
 
+enum LowBatteryAlertPolicy {
+    static let repeatInterval: TimeInterval = 24 * 60 * 60
+
+    static func shouldNotify(
+        level: Int,
+        threshold: Int,
+        lastNotifiedAt: Date?,
+        now: Date
+    ) -> Bool {
+        guard level <= threshold else { return false }
+        guard let lastNotifiedAt else { return true }
+        return now.timeIntervalSince(lastNotifiedAt) >= repeatInterval
+    }
+}
+
 @MainActor
 final class DeviceStore: ObservableObject {
     @Published private(set) var readings: [DeviceReading] = []
@@ -21,10 +36,12 @@ final class DeviceStore: ObservableObject {
     private var hidPresenceMonitor: HIDPresenceMonitor?
     private var lastKnown = [String: DeviceReading]()
     private let settings: SettingsStore
-    private var alerted = Set<String>()
+    private var alertDates: [String: Date] = [:]
+    private let alertDatesKey = "ob.lowBatteryAlertDates"
 
     init(settings: SettingsStore) {
         self.settings = settings
+        alertDates = Self.loadAlertDates(key: alertDatesKey)
         intervalCancellable = settings.$refreshInterval
             .dropFirst()
             .sink { [weak self] _ in
@@ -97,6 +114,24 @@ final class DeviceStore: ObservableObject {
             value.detail = quietHoursActive
                 ? "\(reading.detail)；禁用时段，未主动查询"
                 : "\(reading.detail)；打开面板未主动查询"
+            return value
+        }
+    }
+
+    func clearHistoryAndCache() {
+        ReadingCacheStore.clear()
+        ReadingHistoryStore.clear()
+        BatterySessionStore.clear()
+        lastKnown = lastKnown.mapValues { reading in
+            var value = reading
+            value.historyLevels = []
+            value.estimate = nil
+            return value
+        }
+        readings = readings.map { reading in
+            var value = reading
+            value.historyLevels = []
+            value.estimate = nil
             return value
         }
     }
@@ -217,7 +252,8 @@ final class DeviceStore: ObservableObject {
         }
 
         lastKnown = lastKnown.filter { allPresentKeys.contains($0.key) }
-        alerted.formIntersection(allPresentKeys)
+        alertDates = alertDates.filter { allPresentKeys.contains($0.key) }
+        saveAlertDates()
         hidPresentKeys = snapshot.hidKeys
         bluetoothPresentKeys = snapshot.bluetoothKeys
         readings = current.values.sorted {
@@ -239,7 +275,9 @@ final class DeviceStore: ObservableObject {
             lastKnown[id] = value
         }
         ReadingCacheStore.save(Array(lastKnown.values))
-        lastUpdated = readings.isEmpty ? lastUpdated : Date()
+        lastUpdated = readings.compactMap {
+            $0.level != nil ? $0.observedAt : nil
+        }.max() ?? lastUpdated
         isRefreshing = false
         evaluateLowBattery()
         writeWidgetSnapshot(readings)
@@ -265,15 +303,33 @@ final class DeviceStore: ObservableObject {
 
         for r in readings {
             guard r.state == .live, let level = r.level else { continue }
-            if level <= threshold {
-                if !alerted.contains(r.id) {
-                    alerted.insert(r.id)
-                    notify(reading: r)
-                }
-            } else {
-                alerted.remove(r.id)
+            let now = Date()
+            if LowBatteryAlertPolicy.shouldNotify(
+                level: level,
+                threshold: threshold,
+                lastNotifiedAt: alertDates[r.id],
+                now: now) {
+                alertDates[r.id] = now
+                saveAlertDates()
+                notify(reading: r)
+            } else if level > threshold, alertDates.removeValue(forKey: r.id) != nil {
+                saveAlertDates()
             }
         }
+    }
+
+    private static func loadAlertDates(key: String) -> [String: Date] {
+        guard let values = UserDefaults.standard.dictionary(
+            forKey: key) as? [String: Double] else {
+            return [:]
+        }
+        return values.mapValues(Date.init(timeIntervalSince1970:))
+    }
+
+    private func saveAlertDates() {
+        UserDefaults.standard.set(
+            alertDates.mapValues(\.timeIntervalSince1970),
+            forKey: alertDatesKey)
     }
 
     private func writeWidgetSnapshot(_ readings: [DeviceReading]) {

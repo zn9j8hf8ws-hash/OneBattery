@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settings = SettingsStore()
     private lazy var store = DeviceStore(settings: settings)
     private var readingsCancellable: AnyCancellable?
+    private var menuBarSettingsCancellable: AnyCancellable?
+    private var currentLevel: Int?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -25,8 +27,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.start()
         readingsCancellable = store.$readings.sink { [weak self] readings in
             let liveLevels = readings.filter { $0.state == .live }.compactMap(\.level)
+            self?.currentLevel = liveLevels.min()
             self?.updateStatusIcon(level: liveLevels.min())
         }
+        menuBarSettingsCancellable = settings.$showMenuBarPercentage
+            .dropFirst()
+            .sink { [weak self] _ in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.updateStatusIcon(level: self.currentLevel)
+                }
+            }
 
         // 系统唤醒后补读，避免休眠期间显示陈旧数据
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -57,7 +68,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             systemSymbolName: symbolName, accessibilityDescription: button.toolTip) {
             symbol.isTemplate = true
             button.image = symbol
-            button.title = ""
+            if settings.showMenuBarPercentage, let level {
+                button.title = " \(level)%"
+            } else {
+                button.title = ""
+            }
+            button.imagePosition = .imageLeading
         } else {
             button.image = nil
             button.title = "OB"

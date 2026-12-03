@@ -9,7 +9,10 @@ struct ContentView: View {
     var body: some View {
         Group {
             if showSettings {
-                SettingsView(settings: settings, onDone: { showSettings = false })
+                SettingsView(
+                    store: store,
+                    settings: settings,
+                    onDone: { showSettings = false })
             } else if showHistory {
                 HistoryView(store: store, onDone: { showHistory = false })
             } else {
@@ -28,7 +31,7 @@ struct ContentView: View {
             header
             Divider().padding(.bottom, 10)
 
-            deviceSection
+            deviceArea
                 .padding(.horizontal, 14)
 
             AudioSection()
@@ -41,29 +44,68 @@ struct ContentView: View {
         .applyTheme(settings.theme)
     }
 
+    private var deviceArea: some View {
+        Group {
+            if shouldScrollDeviceList {
+                ScrollView {
+                    deviceSection
+                }
+                .frame(maxHeight: 360)
+            } else {
+                deviceSection
+            }
+        }
+    }
+
+    private var shouldScrollDeviceList: Bool {
+        switch settings.layout {
+        case .grid:
+            return store.readings.count > 6
+        case .card, .ring, .bar:
+            return store.readings.count > 4
+        }
+    }
+
     @ViewBuilder
     private var deviceSection: some View {
-        switch settings.layout {
-        case .card:
-            VStack(spacing: 10) {
-                ForEach(store.readings, id: \.id) { DeviceCard(reading: $0) }
+        if store.readings.isEmpty {
+            VStack(spacing: 8) {
+                Image(systemName: store.isRefreshing
+                      ? "arrow.triangle.2.circlepath" : "battery.25")
+                    .font(.system(size: 24))
+                    .foregroundStyle(.secondary)
+                Text(store.quietHoursActive ? "禁用时段内不扫描设备" : "未发现受支持的设备")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                if !store.quietHoursActive {
+                    Button("重新扫描") { store.refresh() }
+                        .disabled(store.isRefreshing)
+                }
             }
-        case .ring:
-            VStack(spacing: 10) {
-                ForEach(store.readings, id: \.id) { RingCard(reading: $0) }
-            }
-        case .bar:
-            VStack(spacing: 10) {
-                ForEach(store.readings, id: \.id) { BarCard(reading: $0) }
-            }
-        case .grid:
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 10),
-                    GridItem(.flexible(), spacing: 10),
-                ],
-                spacing: 10) {
-                ForEach(store.readings, id: \.id) { GridCard(reading: $0) }
+            .frame(maxWidth: .infinity, minHeight: 118)
+        } else {
+            switch settings.layout {
+            case .card:
+                VStack(spacing: 10) {
+                    ForEach(store.readings, id: \.id) { DeviceCard(reading: $0) }
+                }
+            case .ring:
+                VStack(spacing: 10) {
+                    ForEach(store.readings, id: \.id) { RingCard(reading: $0) }
+                }
+            case .bar:
+                VStack(spacing: 10) {
+                    ForEach(store.readings, id: \.id) { BarCard(reading: $0) }
+                }
+            case .grid:
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: 10),
+                        GridItem(.flexible(), spacing: 10),
+                    ],
+                    spacing: 10) {
+                    ForEach(store.readings, id: \.id) { GridCard(reading: $0) }
+                }
             }
         }
     }
@@ -82,6 +124,7 @@ struct ContentView: View {
                 }
                 .buttonStyle(.plain)
                 .help("电量历史")
+                .accessibilityLabel("电量历史")
 
                 Button {
                     showSettings = true
@@ -90,6 +133,8 @@ struct ContentView: View {
                         .font(.system(size: 13, weight: .medium))
                 }
                 .buttonStyle(.plain)
+                .help("设置")
+                .accessibilityLabel("设置")
 
                 Button {
                     store.refresh()
@@ -108,6 +153,7 @@ struct ContentView: View {
                 .disabled(store.isRefreshing || store.quietHoursActive)
                 .help(store.quietHoursActive
                       ? "禁用时段内不查询电量" : "刷新电量")
+                .accessibilityLabel("刷新电量")
             }
         }
         .padding(.horizontal, 14)
@@ -118,21 +164,37 @@ struct ContentView: View {
         VStack(spacing: 2) {
             Divider().padding(.top, 12)
             HStack {
-                Text(store.quietHoursActive
-                     ? "禁用时段内不主动查询电量"
-                     : "数据来自设备实时回复，不预测续航")
+                Text(readingSummary)
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
                 Spacer()
                 if let t = store.lastUpdated {
-                    Text(t, style: .time)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.tertiary)
+                    HStack(spacing: 2) {
+                        Text("最新测量")
+                        Text(t, style: .time)
+                    }
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 10)
         }
+    }
+
+    private var readingSummary: String {
+        let measured = store.readings.filter { $0.level != nil }
+        let live = measured.filter { $0.state == .live }.count
+        let previous = measured.count - live
+        let unavailable = store.readings.count - measured.count
+        var parts = [String]()
+        if live > 0 { parts.append("实时 \(live)") }
+        if previous > 0 { parts.append("上次 \(previous)") }
+        if unavailable > 0 { parts.append("不可用 \(unavailable)") }
+        if store.quietHoursActive {
+            parts.append("禁用时段")
+        }
+        return parts.isEmpty ? "未发现受支持设备" : parts.joined(separator: " · ")
     }
 }
 
@@ -154,10 +216,18 @@ struct DeviceCard: View {
                 HStack(spacing: 5) {
                     Text(reading.name)
                         .font(.system(size: 13, weight: .medium))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     if reading.charging == true {
                         Image(systemName: "bolt.fill")
                             .font(.system(size: 9))
                             .foregroundStyle(.green)
+                    }
+                    if reading.state != .live {
+                        Text(reading.state.label)
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                 }
                 HStack(spacing: 4) {
@@ -181,6 +251,7 @@ struct DeviceCard: View {
                         .lineLimit(1)
                 }
             }
+            .layoutPriority(1)
 
             Spacer()
 
@@ -189,10 +260,12 @@ struct DeviceCard: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(levelColor(level))
                     .monospacedDigit()
+                    .fixedSize()
             } else {
                 Text("--")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.tertiary)
+                    .fixedSize()
             }
         }
         .padding(10)

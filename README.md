@@ -35,9 +35,12 @@ back off for 60 seconds. CompX performs its read-only status query before the
 battery query and does not send a power request when the receiver reports that
 the device is not linked.
 
-HID collections are cached for 10 minutes and invalidated immediately on
-device add/remove or system wake. Device states distinguish live, stale,
-asleep, offline and unavailable data.
+HID collections are rebuilt only on device add/remove or system wake. Device
+states distinguish live, stale, asleep, offline and unavailable data.
+
+The menu bar can show the lowest live battery percentage beside the battery
+icon. It can be disabled in Settings. Low-battery notifications are limited to
+once per device in any 24-hour period.
 
 The last successful reading per device is stored for up to seven days at
 `~/Library/Application Support/OneBattery/readings-cache.json`, so a sleeping

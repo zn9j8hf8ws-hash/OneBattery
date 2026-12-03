@@ -10,7 +10,7 @@ struct HistoryView: View {
                 Text("电量历史")
                     .font(.system(size: 15, weight: .semibold))
                 Spacer()
-                Button("完成") { onDone() }
+                Button("关闭") { onDone() }
                     .keyboardShortcut(.defaultAction)
             }
 
@@ -40,13 +40,15 @@ struct HistoryView: View {
                     .foregroundStyle(levelColor(reading.level))
                 Text(reading.name)
                     .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Spacer()
                 Text(reading.level.map { "\($0)%" } ?? "--")
                     .font(.system(size: 12, weight: .semibold))
                     .monospacedDigit()
             }
             HStack(spacing: 5) {
-                Text(reading.state.rawValue)
+                Text(reading.state.label)
                 Text("·")
                 Text(reading.observedAt, style: .date)
                 Text(reading.observedAt, style: .time)
@@ -69,10 +71,12 @@ struct HistoryView: View {
                     + String(format: "%.0f 小时样本", estimate.coveredHours))
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             } else {
                 Text("需要至少一次持续 1 小时、消耗 10% 以上的有效放电")
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(10)

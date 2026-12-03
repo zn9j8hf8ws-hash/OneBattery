@@ -78,4 +78,23 @@ final class BatteryEstimateTests: XCTestCase {
             level: 80,
             now: now.addingTimeInterval(10 * 60)))
     }
+
+    func testLowBatteryAlertWaitsTwentyFourHours() {
+        let now = Date()
+
+        XCTAssertTrue(LowBatteryAlertPolicy.shouldNotify(
+            level: 20, threshold: 20, lastNotifiedAt: nil, now: now))
+        XCTAssertFalse(LowBatteryAlertPolicy.shouldNotify(
+            level: 20,
+            threshold: 20,
+            lastNotifiedAt: now.addingTimeInterval(-23 * 60 * 60),
+            now: now))
+        XCTAssertTrue(LowBatteryAlertPolicy.shouldNotify(
+            level: 20,
+            threshold: 20,
+            lastNotifiedAt: now.addingTimeInterval(-24 * 60 * 60),
+            now: now))
+        XCTAssertFalse(LowBatteryAlertPolicy.shouldNotify(
+            level: 21, threshold: 20, lastNotifiedAt: nil, now: now))
+    }
 }

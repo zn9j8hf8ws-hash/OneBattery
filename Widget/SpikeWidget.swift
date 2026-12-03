@@ -21,7 +21,9 @@ struct WidgetProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WidgetEntry>) -> Void) {
         let entry = WidgetEntry(date: Date(), snapshot: WidgetSnapshotIO.load())
-        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date())!
+        let next = Calendar.current.date(
+            byAdding: .minute, value: 30, to: Date())
+            ?? Date().addingTimeInterval(1_800)
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 }
@@ -85,9 +87,17 @@ struct GridRing: View {
                                 style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
-                Image(systemName: symbol(for: device.kind))
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(.primary)
+                VStack(spacing: 1) {
+                    Image(systemName: symbol(for: device.kind))
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(.primary)
+                    if let level = device.level {
+                        Text("\(level)%")
+                            .font(.system(size: 10, weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
+                    }
+                }
                 if device.charging == true {
                     VStack {
                         HStack {
@@ -102,6 +112,14 @@ struct GridRing: View {
                 }
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel)
+    }
+
+    private var accessibilityLabel: String {
+        guard let device else { return "空电量位置" }
+        let level = device.level.map { "\($0)%" } ?? "电量未知"
+        return "\(device.name)，\(level)，\(widgetStateLabel(device.state))"
     }
 }
 
@@ -139,7 +157,10 @@ struct DeviceRow: View {
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.name).font(.caption).lineLimit(1)
-                Text(device.transport).font(.system(size: 9)).foregroundStyle(.tertiary)
+                Text("\(device.transport) · \(widgetStateLabel(device.state))")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
             }
             Spacer()
             if device.charging == true {
@@ -147,13 +168,26 @@ struct DeviceRow: View {
             }
             Text(levelText)
                 .font(.subheadline.monospacedDigit())
+                .fixedSize()
         }
         .opacity(device.state == "live" ? 1 : 0.65)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(device.name)，\(levelText)，\(widgetStateLabel(device.state))")
     }
 
     private var levelText: String {
         guard let level = device.level else { return "--" }
         return device.state == "live" ? "\(level)%" : "\(level)% 上次"
+    }
+}
+
+func widgetStateLabel(_ state: String) -> String {
+    switch state {
+    case "live": return "实时"
+    case "asleep": return "设备休眠"
+    case "offline": return "设备离线"
+    case "unavailable": return "暂不可用"
+    default: return "上次读数"
     }
 }
 

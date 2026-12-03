@@ -224,6 +224,12 @@ enum BatterySessionStore {
         return estimates
     }
 
+    static func clear() {
+        lock.lock()
+        defer { lock.unlock() }
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
     private static func limitPerDevice(
         _ sessions: [DischargeSession]
     ) -> [DischargeSession] {
