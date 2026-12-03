@@ -6,6 +6,16 @@ HID receivers and accessories exposed by the system Bluetooth battery API.
 OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 `THIRD_PARTY_NOTICES.md`.
 
+## Download
+
+Download the latest universal macOS build from
+[GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
+
+The current release is ad-hoc signed but not notarized by Apple. macOS may block
+the first launch. If that happens, verify the download checksum, then allow the
+app from System Settings > Privacy & Security > Open Anyway. Do not bypass the
+warning for a file obtained from an untrusted source.
+
 ## Current Device Support
 
 The runtime HID registry currently contains these explicit read-only profiles:
@@ -141,9 +151,9 @@ Refresh do not send battery queries. Cached readings remain visible.
 
 ## Data And Privacy
 
-- Debug builds share widget snapshots through the current user's Application
-  Support directory.
-- Release builds use the `group.com.liu.onebattery` App Group.
+- Local release builds share widget snapshots through the current user's
+  Application Support directory.
+- Developer ID release builds use the `group.com.liu.onebattery` App Group.
 - Widget snapshots are written atomically.
 - Diagnostic exports redact Bluetooth addresses and other accessory identifiers.
 
@@ -152,9 +162,9 @@ before sharing outside this Mac.
 
 ## Signing And Distribution
 
-Debug builds use ad-hoc signing so the project remains buildable without an Apple
-Developer account. The current installed app is not a notarized distribution
-build.
+Debug builds and GitHub release builds use ad-hoc signing so the project remains
+buildable without an Apple Developer account. These builds are not notarized by
+Apple.
 
 Release signing requires:
 

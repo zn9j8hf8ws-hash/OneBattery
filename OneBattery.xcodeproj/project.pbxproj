@@ -25,6 +25,7 @@
 		5360A10DE7BEBBAD151F8B88 /* VgnDragonfly3ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6B8CB034E33A8698E18E16F /* VgnDragonfly3ProtocolTests.swift */; };
 		5442624F18764AAE1E2774AF /* fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 015BBB3577BDAB1BB28092CA /* fixtures */; };
 		5A279611EE9A63FBA9B42365 /* NotificationTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAE3B100B715526490EAEE5 /* NotificationTester.swift */; };
+		5B64D1202A1EF40BDB181543 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A89617C4B25CABDC9E8D4011 /* Assets.xcassets */; };
 		73BB27970BA1BE2E400FF091 /* AudioSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B63AEA9B7C72B47EB914D8 /* AudioSection.swift */; };
 		73F03908CA53B4F46DE65B43 /* DeviceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFEBE42A8BA82B0BAD946FF /* DeviceCatalog.swift */; };
 		797E72C1CAA3FA7F20D9E7BF /* RazerFeatureProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */; };
@@ -125,6 +126,7 @@
 		8EFEBE42A8BA82B0BAD946FF /* DeviceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceCatalog.swift; sourceTree = "<group>"; };
 		996EC8B2B20278D815BFE6CC /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
 		A41871E995FE2517B5531745 /* device-pack.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "device-pack.json"; sourceTree = "<group>"; };
+		A89617C4B25CABDC9E8D4011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		ADF83F2E92C07860BAAAC9AC /* DevicePackUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicePackUpdater.swift; sourceTree = "<group>"; };
 		AE1900C648D0C9A97D533FD3 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AEAE3B100B715526490EAEE5 /* NotificationTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationTester.swift; sourceTree = "<group>"; };
@@ -162,6 +164,7 @@
 		1A707B560E6388713AD9258B /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				A89617C4B25CABDC9E8D4011 /* Assets.xcassets */,
 				7900211E7F49A598A29F6EBF /* compatibility.json */,
 				A41871E995FE2517B5531745 /* device-pack.json */,
 				015BBB3577BDAB1BB28092CA /* fixtures */,
@@ -409,6 +412,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5B64D1202A1EF40BDB181543 /* Assets.xcassets in Resources */,
 				C9EDC3282DBC4C63C30512E3 /* LICENSE.txt in Resources */,
 				D0CBDF976992F95813B680E5 /* THIRD_PARTY_NOTICES.md in Resources */,
 				31AAA94CB21F920B4F355717 /* compatibility.json in Resources */,
@@ -509,7 +513,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Local use only";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 OneBattery contributors";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -543,7 +547,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Local use only";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 OneBattery contributors";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -817,7 +821,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "Local use only";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 OneBattery contributors";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

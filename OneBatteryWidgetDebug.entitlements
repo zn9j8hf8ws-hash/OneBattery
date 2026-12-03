@@ -4,9 +4,9 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
-    <key>com.apple.security.temporary-exception.files.absolute-path.read-only</key>
+    <key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
     <array>
-        <string>/Users/liu/Library/Application Support/OneBattery/</string>
+        <string>/Library/Application Support/OneBattery/</string>
     </array>
 </dict>
 </plist>
