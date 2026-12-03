@@ -64,6 +64,8 @@ enum HIDRuleRegistry {
             case .hyperXCloudIII:
                 matched.append(HyperXCloudProtocol(
                     definition: definition, variant: .cloudIII))
+            case .logitechHIDPP:
+                matched.append(LogitechHIDPPProtocol(definition: definition))
             }
         }
         if matched.isEmpty {

@@ -113,10 +113,10 @@ enum HIDDiscovery {
 
     // 读取全部已知设备电量
     static func read() -> [DeviceReading] {
-        enumerate().map { entry in
+        enumerate().flatMap { entry in
             HIDProbe(device: entry.device, rule: entry.rule,
                      stableKey: entry.stableKey,
-                     productName: entry.productName).run()
+                     productName: entry.productName).runAll()
         }
     }
 
@@ -294,27 +294,27 @@ private final class HIDProbe {
         self.productName = productName
     }
 
-    func run() -> DeviceReading {
+    func runAll() -> [DeviceReading] {
         guard HIDQueryScheduler.shared.begin(
             stableKey, policy: rule.queryPolicy) else {
-            return DeviceReading(
+            return [DeviceReading(
                 id: stableKey, name: rule.displayName,
                 level: nil, charging: nil,
                 detail: "查询冷却中，显示上次读数", ok: false,
                 kind: rule.kind, transport: "2.4G/USB",
                 source: .hid, state: .stale,
-                failureReason: .cooldown)
+                failureReason: .cooldown)]
         }
 
         let openResult = IOHIDDeviceOpen(target, IOOptionBits(kIOHIDOptionsTypeNone))
         if openResult != kIOReturnSuccess {
             HIDQueryScheduler.shared.finish(stableKey, succeeded: false)
-            return DeviceReading(id: stableKey, name: rule.displayName,
+            return [DeviceReading(id: stableKey, name: rule.displayName,
                                  level: nil, charging: nil,
                                  detail: "接口被占用，请关闭对应 HUB 后刷新", ok: false,
                                  kind: rule.kind, transport: "2.4G/USB",
                                  source: .hid, state: .offline,
-                                 failureReason: .interfaceBusy)
+                                 failureReason: .interfaceBusy)]
         }
         defer { IOHIDDeviceClose(target, IOOptionBits(kIOHIDOptionsTypeNone)) }
 
@@ -352,17 +352,26 @@ private final class HIDProbe {
             setFeature: { [weak self] payload, reportID in
                 self?.setFeature(payload, reportID: reportID) ?? false
             },
-            productName: productName)
-        var reading = rule.read(io: io)
-        reading.id = stableKey
-        reading.kind = rule.kind
-        reading.source = .hid
-        reading.transport = "2.4G/USB"
-        reading.mergeKey = rule.definition.mergeGroup
+            productName: productName,
+            deviceKey: stableKey)
+        var readings = rule.readAll(io: io)
+        for index in readings.indices {
+            if readings[index].id.isEmpty
+                || readings[index].id == rule.definition.id {
+                readings[index].id = stableKey
+            }
+            readings[index].source = .hid
+            if readings[index].transport.isEmpty {
+                readings[index].transport = "2.4G/USB"
+            }
+            if readings[index].mergeKey == nil {
+                readings[index].mergeKey = rule.definition.mergeGroup
+            }
+        }
         HIDQueryScheduler.shared.finish(
             stableKey,
-            succeeded: reading.ok && reading.level != nil)
-        return reading
+            succeeded: readings.contains { $0.ok && $0.level != nil })
+        return readings
     }
 
     private func exchange(_ payload: [UInt8], reportID: UInt8,

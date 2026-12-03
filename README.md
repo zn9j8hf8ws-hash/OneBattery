@@ -32,6 +32,7 @@ The runtime HID registry currently contains these explicit read-only profiles:
 - HyperX Cloud II Wireless / `03F0:0696`, `03F0:018B`
 - HyperX Cloud III Wireless / `03F0:05B7`, `03F0:0C9D`, `03F0:0FCC`
 - HyperX Cloud II Core Wireless / `03F0:0995`, `03F0:0795`
+- Logitech HID++ 2.0 receivers and devices / `046D:*`
 
 In addition to those native Swift adapters, 37 MyFinder declarative protocol
 families are executed by a shared Swift protocol engine. They provide 158

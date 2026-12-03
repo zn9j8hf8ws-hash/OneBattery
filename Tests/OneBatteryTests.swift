@@ -170,8 +170,8 @@ final class OneBatteryTests: XCTestCase {
     func testBuiltInPackContainsMultipleProtocolAdapters() throws {
         let pack = HIDRuleRegistry.currentPack
 
-        XCTAssertEqual(pack.devices.count, 16)
-        XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 11)
+        XCTAssertEqual(pack.devices.count, 18)
+        XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 12)
     }
 
     func testDeclarativeFamilyProtocolsAreLoaded() {
@@ -384,6 +384,52 @@ final class OneBatteryTests: XCTestCase {
         XCTAssertEqual(reading.level, 55)
         XCTAssertEqual(reading.charging, true)
         XCTAssertEqual(reading.kind, .headphone)
+    }
+
+    func testLogitechHIDPPReadsMultipleSlot() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x046D,
+            productID: 0xC52B,
+            usagePage: 0xFF00,
+            usage: 0x0002,
+            inputBytes: 20,
+            outputBytes: 20,
+            productName: "USB Receiver")
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.count == 20,
+                      payload[0] == 0x11 else { return nil }
+                let slot = payload[1]
+                guard slot == 1 else { return nil }
+                let featureIndex = payload[2]
+                var frame = [UInt8](repeating: 0, count: 20)
+                frame[0] = 0x11
+                frame[1] = slot
+                frame[2] = featureIndex
+                frame[3] = payload[3]
+                if featureIndex == 0,
+                   payload[4] == 0x10,
+                   payload[5] == 0x04 {
+                    frame[4] = 7
+                    return frame
+                }
+                if featureIndex == 7, payload[3] >> 4 == 1 {
+                    frame[4] = 80
+                    frame[5] = 4
+                    frame[6] = 4
+                    return frame
+                }
+                return nil
+            },
+            deviceKey: "hid-046dc52b-test")
+
+        let readings = rule.readAll(io: io)
+        XCTAssertEqual(readings.count, 1)
+        XCTAssertEqual(readings[0].id, "hid-046dc52b-test-slot-01")
+        XCTAssertEqual(readings[0].level, 80)
+        XCTAssertEqual(readings[0].charging, true)
     }
 
     func testDeviceReadingCacheRoundTrip() throws {

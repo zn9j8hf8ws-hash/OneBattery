@@ -59,6 +59,7 @@
 		E9E62096C723F593C6E128A3 /* PmsetAccessoryReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E465CD6691088EEA0191C2E /* PmsetAccessoryReader.swift */; };
 		EA16796C77332D8362DB30F9 /* DiagnosticExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C56B6A392C735C79514B21FD /* DiagnosticExporter.swift */; };
 		ECB53F059EF92196D752B20F /* ReadingCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B654361E47CF72AB162A69 /* ReadingCache.swift */; };
+		F2C3476C1E6267DECBE8B663 /* LogitechHIDPPProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48FA512C82C78EE002EB017 /* LogitechHIDPPProtocol.swift */; };
 		F72D64B69E6E4CF9C5C77D47 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612F5BEC6472C4AE6D013221 /* main.swift */; };
 		FE75AE8E9BADC5BEC852F1FF /* SpikeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E879C2B60BD433C8FE71E50 /* SpikeWidget.swift */; };
 /* End PBXBuildFile section */
@@ -145,6 +146,7 @@
 		D55E1E4349315751C314B7E6 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		D74EB0E34D1054C767184F78 /* ProtocolPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolPack.swift; sourceTree = "<group>"; };
 		DC1E65DF61DD18F24731F7D0 /* FlydigiProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlydigiProtocolTests.swift; sourceTree = "<group>"; };
+		E48FA512C82C78EE002EB017 /* LogitechHIDPPProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogitechHIDPPProtocol.swift; sourceTree = "<group>"; };
 		E5E6BE420ECC48BF255D0C85 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		EE4A54964399F5666DAA7676 /* MCHOSEGLWProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCHOSEGLWProtocolTests.swift; sourceTree = "<group>"; };
 		F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCHOSEGLWProtocol.swift; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 				92BF7E375E45E3E911576B5D /* DeclarativeFamilyProtocol.swift */,
 				FA6442822F33306E98E10ECC /* FixedReportProtocol.swift */,
 				BEE7A3747BBA269CEB9231EA /* HyperXCloudProtocol.swift */,
+				E48FA512C82C78EE002EB017 /* LogitechHIDPPProtocol.swift */,
 				F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */,
 				4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */,
 			);
@@ -482,6 +485,7 @@
 				2EFC3320F9B466DA0D9D8073 /* HIDRuleRegistry.swift in Sources */,
 				1DC7882A004DD347D47717A8 /* HistoryView.swift in Sources */,
 				61D420451A0768E6443368A6 /* HyperXCloudProtocol.swift in Sources */,
+				F2C3476C1E6267DECBE8B663 /* LogitechHIDPPProtocol.swift in Sources */,
 				2AEA436F59981043063100BC /* MCHOSEGLWProtocol.swift in Sources */,
 				5A279611EE9A63FBA9B42365 /* NotificationTester.swift in Sources */,
 				E9E62096C723F593C6E128A3 /* PmsetAccessoryReader.swift in Sources */,

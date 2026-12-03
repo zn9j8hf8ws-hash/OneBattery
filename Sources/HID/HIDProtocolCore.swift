@@ -71,6 +71,7 @@ struct HIDDeviceIO {
     let getFeature: FeatureGetFn?
     let setFeature: FeatureSetFn?
     let productName: String
+    let deviceKey: String
 
     init(
         exchange: @escaping ExchangeFn,
@@ -78,7 +79,8 @@ struct HIDDeviceIO {
         readInputFrame: InputReadFn? = nil,
         getFeature: FeatureGetFn? = nil,
         setFeature: FeatureSetFn? = nil,
-        productName: String = ""
+        productName: String = "",
+        deviceKey: String = ""
     ) {
         self.exchange = exchange
         self.transferFrame = transferFrame
@@ -86,6 +88,7 @@ struct HIDDeviceIO {
         self.getFeature = getFeature
         self.setFeature = setFeature
         self.productName = productName
+        self.deviceKey = deviceKey
     }
 }
 
@@ -103,6 +106,7 @@ protocol HIDProtocol {
     var queryPolicy: HIDQueryPolicy { get }
     func read(exchange: ExchangeFn) -> DeviceReading
     func read(io: HIDDeviceIO) -> DeviceReading
+    func readAll(io: HIDDeviceIO) -> [DeviceReading]
 }
 
 extension HIDProtocol {
@@ -112,6 +116,10 @@ extension HIDProtocol {
 
     func read(io: HIDDeviceIO) -> DeviceReading {
         read(exchange: io.exchange)
+    }
+
+    func readAll(io: HIDDeviceIO) -> [DeviceReading] {
+        [read(io: io)]
     }
 
     func matches(_ context: HIDMatchContext) -> Bool {

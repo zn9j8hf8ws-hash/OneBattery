@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": 2026120304,
+  "version": 2026120305,
   "generatedFrom": "OneBattery built-in adapters and verified protocol notes",
   "devices": [
     {
@@ -282,6 +282,40 @@
         "usage": "0001",
         "inputBytes": 64,
         "outputBytes": 62
+      }
+    },
+    {
+      "id": "logitech-hidpp-long",
+      "adapter": "logitechHIDPP",
+      "name": "Logitech wireless device",
+      "kind": "mouse",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder logitech.py / Logitech HID++ 2.0",
+      "unverified": ["具体型号覆盖", "macOS 实机读取", "G HUB 共存"],
+      "match": {
+        "vendorId": "046D",
+        "productId": "*",
+        "usagePage": "FF00",
+        "usage": "0002",
+        "inputBytes": 20,
+        "outputBytes": 20
+      }
+    },
+    {
+      "id": "logitech-hidpp-headset",
+      "adapter": "logitechHIDPP",
+      "name": "Logitech headset",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder logitech.py / Logitech HID++ 2.0",
+      "unverified": ["具体型号覆盖", "macOS 实机读取", "G HUB 共存"],
+      "match": {
+        "vendorId": "046D",
+        "productId": "*",
+        "usagePage": "FF43",
+        "usage": "0202",
+        "inputBytes": 20,
+        "outputBytes": 20
       }
     }
   ],

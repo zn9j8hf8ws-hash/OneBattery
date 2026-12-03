@@ -53,6 +53,7 @@ enum ProtocolAdapterID: String, Codable, Sendable {
     case declarativeFamily
     case hyperXCloudII
     case hyperXCloudIII
+    case logitechHIDPP
 }
 
 struct ProtocolDeviceMatch: Codable, Sendable {

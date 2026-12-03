@@ -234,8 +234,14 @@ final class DeviceStore: ObservableObject {
         }
 
         let allPresentKeys = snapshot.hidKeys.union(snapshot.bluetoothKeys)
+        let retainedChildKeys = Set(lastKnown.keys.filter { id in
+            allPresentKeys.contains { parent in
+                id.hasPrefix("\(parent)-slot-")
+            }
+        })
         for (id, previous) in lastKnown
-        where allPresentKeys.contains(id) && current[id] == nil {
+        where (allPresentKeys.contains(id) || retainedChildKeys.contains(id))
+            && current[id] == nil {
             current[id] = retained(
                 previous,
                 failure: DeviceReading(
@@ -251,8 +257,20 @@ final class DeviceStore: ObservableObject {
                     state: .asleep))
         }
 
-        lastKnown = lastKnown.filter { allPresentKeys.contains($0.key) }
-        alertDates = alertDates.filter { allPresentKeys.contains($0.key) }
+        if !retainedChildKeys.isEmpty {
+            for parent in allPresentKeys
+            where current[parent]?.level == nil {
+                current.removeValue(forKey: parent)
+            }
+        }
+        lastKnown = lastKnown.filter {
+            allPresentKeys.contains($0.key)
+                || retainedChildKeys.contains($0.key)
+        }
+        alertDates = alertDates.filter {
+            allPresentKeys.contains($0.key)
+                || retainedChildKeys.contains($0.key)
+        }
         saveAlertDates()
         hidPresentKeys = snapshot.hidKeys
         bluetoothPresentKeys = snapshot.bluetoothKeys

@@ -269,6 +269,38 @@ enum BuiltInProtocolDefinitions {
         unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
         mergeGroup: "hyperx-cloud2-core")
 
+    static let logitechHIDPPLong = ProtocolDeviceDefinition(
+        id: "logitech-hidpp-long",
+        adapter: .logitechHIDPP,
+        name: "Logitech wireless device",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "046D",
+            productId: "*",
+            usagePage: "FF00",
+            usage: "0002",
+            inputBytes: 20,
+            outputBytes: 20),
+        evidenceReference: "MyFinder logitech.py / Logitech HID++ 2.0",
+        unverified: ["具体型号覆盖", "macOS 实机读取", "G HUB 共存"])
+
+    static let logitechHIDPPHeadset = ProtocolDeviceDefinition(
+        id: "logitech-hidpp-headset",
+        adapter: .logitechHIDPP,
+        name: "Logitech headset",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "046D",
+            productId: "*",
+            usagePage: "FF43",
+            usage: "0202",
+            inputBytes: 20,
+            outputBytes: 20),
+        evidenceReference: "MyFinder logitech.py / Logitech HID++ 2.0",
+        unverified: ["具体型号覆盖", "macOS 实机读取", "G HUB 共存"])
+
     static let all = [
         vgnF1,
         mchoseK99,
@@ -286,5 +318,7 @@ enum BuiltInProtocolDefinitions {
         hyperXCloudIII0FCC,
         hyperXCloudIICorePrimary,
         hyperXCloudIICoreAlternate,
+        logitechHIDPPLong,
+        logitechHIDPPHeadset,
     ]
 }
