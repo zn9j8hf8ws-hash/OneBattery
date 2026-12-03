@@ -8,6 +8,7 @@ TARGET_APP="/Applications/OneBattery.app"
 
 cd "$ROOT_DIR"
 if [[ -z "${ONEBATTERY_SOURCE_APP:-}" ]]; then
+  rm -rf "$DERIVED_DIR"
   xcodegen generate
   xcodebuild \
     -project OneBattery.xcodeproj \
@@ -31,6 +32,7 @@ for _ in {1..20}; do
   sleep 0.25
 done
 
+rm -rf "$TARGET_APP"
 ditto "$SOURCE_APP" "$TARGET_APP"
 xattr -cr "$TARGET_APP"
 codesign --verify --deep --strict --verbose=2 "$TARGET_APP"
