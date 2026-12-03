@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "vgn_kc2",
+  "name": "VGN KC2 2.4G 鼠标",
+  "kind": "mouse",
+  "verificationLevel": "C",
+  "source": {
+    "project": "MyFinder / VGN HUB",
+    "url": "https://github.com/wushuai0802/myfinder-device-battery/blob/main/engine/providers/vgn_kc2.py",
+    "revision": "main",
+    "license": "AGPL-3.0-only",
+    "origin": "MyFinder VGN KC2 provider",
+    "evidence": "FFC1:0001 numbered 64-byte reports. Read-only output B3 06; input B4 06; percent byte 20 masked 7F, 1..100."
+  },
+  "devices": [
+    {
+      "vendorId": "391D",
+      "productId": "1A20",
+      "name": "VGN Dragonfly 3 Turbo"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A21",
+      "name": "VGN Dragonfly 3 Turbo+"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A22",
+      "name": "VGN Dragonfly F1 V5 Turbo"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A23",
+      "name": "VGN Dragonfly F1 V5 Turbo+"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A35",
+      "name": "VGN Dragonfly 3 MINI Turbo"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A36",
+      "name": "VGN Dragonfly 3 MINI Turbo+"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A3B",
+      "name": "VGN Dragonfly F1 V5 Air Turbo"
+    },
+    {
+      "vendorId": "391D",
+      "productId": "1A3C",
+      "name": "VGN Dragonfly F1 V5 Air Turbo+"
+    }
+  ],
+  "collections": [
+    {
+      "usagePage": "FFC1",
+      "usage": "0001"
+    }
+  ],
+  "interface": 1,
+  "reports": {
+    "input": {
+      "id": "B4",
+      "length": 64
+    },
+    "output": {
+      "id": "B3",
+      "length": 64
+    }
+  },
+  "reads": [
+    {
+      "name": "device-info",
+      "transport": "output",
+      "request": "B3 06",
+      "timeoutMs": 1000,
+      "maxReads": 32,
+      "reply": {
+        "length": 64,
+        "match": [
+          {
+            "at": 0,
+            "eq": "B4"
+          },
+          {
+            "at": 1,
+            "eq": "06"
+          }
+        ],
+        "percent": {
+          "at": 20,
+          "min": 1,
+          "max": 100,
+          "mask": "7F"
+        }
+      }
+    }
+  ],
+  "standAsideFor": []
+}

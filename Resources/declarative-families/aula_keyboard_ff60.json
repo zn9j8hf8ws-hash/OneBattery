@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "aula_keyboard_ff60",
+  "name": "AULA F87 Pro V2 / MINI 60 HE PRO",
+  "kind": "keyboard",
+  "verificationLevel": "C",
+  "source": {
+    "project": "MyFinder / AULA HUB traffic",
+    "url": "https://github.com/wushuai0802/myfinder-device-battery/blob/main/engine/providers/aula_keyboard.py",
+    "revision": "main",
+    "license": "AGPL-3.0-only",
+    "origin": "MyFinder AULA keyboard provider",
+    "evidence": "0C45:FEFE, exact product, interface 3, FF60:0061, unnumbered 33-byte reports. Reply byte 25 percent."
+  },
+  "devices": [
+    {
+      "vendorId": "0C45",
+      "productId": "FEFE",
+      "name": "AULA F87ProV2",
+      "productString": "AULA F87ProV2D Dongle"
+    },
+    {
+      "vendorId": "0C45",
+      "productId": "FEFE",
+      "name": "AULA MINI 60 HE PRO",
+      "productString": "MINI 60 HE PRO Dongle"
+    }
+  ],
+  "collections": [
+    {
+      "usagePage": "FF60",
+      "usage": "0061"
+    }
+  ],
+  "interface": 3,
+  "reports": {
+    "input": {
+      "id": "00",
+      "length": 33
+    },
+    "output": {
+      "id": "00",
+      "length": 33
+    }
+  },
+  "reads": [
+    {
+      "name": "battery",
+      "transport": "output",
+      "request": "00 AA 10 18 00",
+      "timeoutMs": 1000,
+      "maxReads": 32,
+      "reply": {
+        "length": 32,
+        "match": [
+          {
+            "at": 0,
+            "eq": "55"
+          },
+          {
+            "at": 1,
+            "eq": "10"
+          },
+          {
+            "at": 2,
+            "eq": "18"
+          },
+          {
+            "at": 3,
+            "eq": "00"
+          }
+        ],
+        "percent": {
+          "at": 25,
+          "min": 1,
+          "max": 100
+        }
+      }
+    }
+  ],
+  "standAsideFor": []
+}

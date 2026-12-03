@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "vgn_keyboard_5088",
+  "name": "VGN 2.4G 键盘 320F:5088",
+  "kind": "keyboard",
+  "verificationLevel": "C",
+  "source": {
+    "project": "MyFinder / VGN HUB",
+    "url": "https://github.com/wushuai0802/myfinder-device-battery/blob/main/engine/providers/vgn_keyboard.py",
+    "revision": "main",
+    "license": "AGPL-3.0-only",
+    "origin": "MyFinder VGN keyboard provider and maintainer capture",
+    "evidence": "Only 320F:5088, FF1C:0092, report 04, 64-byte input/output. Read-only query 04 00 00 1A 06; reply byte 8 is 0..100; byte 3=FF means asleep/offline."
+  },
+  "devices": [
+    {
+      "vendorId": "320F",
+      "productId": "5088",
+      "name": "VGN 2.4G Keyboard"
+    }
+  ],
+  "collections": [
+    {
+      "usagePage": "FF1C",
+      "usage": "0092"
+    }
+  ],
+  "reports": {
+    "input": {
+      "id": "04",
+      "length": 64
+    },
+    "output": {
+      "id": "04",
+      "length": 64
+    }
+  },
+  "reads": [
+    {
+      "name": "battery",
+      "transport": "output",
+      "request": "04 00 00 1A 06",
+      "timeoutMs": 2500,
+      "maxReads": 32,
+      "reply": {
+        "length": 64,
+        "match": [
+          {
+            "at": 0,
+            "eq": "04"
+          },
+          {
+            "at": 3,
+            "eq": "1A"
+          },
+          {
+            "at": 4,
+            "eq": "06"
+          }
+        ],
+        "asleep": [
+          {
+            "at": 3,
+            "eq": "FF"
+          }
+        ],
+        "percent": {
+          "at": 8,
+          "min": 0,
+          "max": 100
+        }
+      }
+    }
+  ],
+  "standAsideFor": []
+}

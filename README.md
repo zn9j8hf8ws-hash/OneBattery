@@ -30,8 +30,8 @@ The runtime HID registry currently contains these explicit read-only profiles:
 - WEIKAV NUT75 / `0C45:FEF9`
 - Razer 91-byte Feature Report family / `1532:*`
 
-In addition to those native Swift adapters, 32 MyFinder declarative protocol
-families are executed by a shared Swift protocol engine. They provide 144
+In addition to those native Swift adapters, 37 MyFinder declarative protocol
+families are executed by a shared Swift protocol engine. They provide 158
 device/interface records, including ASUS ROG, Razer headsets, XIBERIA,
 Rongyuan receivers, EWEADN, Dareu, Ninjutso, Logitech G325 and other families.
 These are protocol records, not a claim that every listed model has been

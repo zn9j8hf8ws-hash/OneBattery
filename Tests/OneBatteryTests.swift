@@ -216,6 +216,99 @@ final class OneBatteryTests: XCTestCase {
         XCTAssertEqual(reading.kind, .headphone)
     }
 
+    func testDeclarativeFamilyParsesVgnKeyboard() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x320F,
+            productID: 0x5088,
+            usagePage: 0xFF1C,
+            usage: 0x0092,
+            inputBytes: 64,
+            outputBytes: 64,
+            productName: "2.4G Wireless Keyboard")
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.starts(with: [0x04, 0x00, 0x00, 0x1A, 0x06]) else {
+                    return nil
+                }
+                var frame = [UInt8](repeating: 0, count: 64)
+                frame[0] = 0x04
+                frame[3] = 0x1A
+                frame[4] = 0x06
+                frame[8] = 88
+                return frame
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 88)
+        XCTAssertEqual(reading.kind, .keyboard)
+    }
+
+    func testDeclarativeFamilyParsesCherryCharging() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x046A,
+            productID: 0x01E0,
+            usagePage: 0xFF1C,
+            usage: 0x0092,
+            inputBytes: 64,
+            outputBytes: 64,
+            productName: "MX 2.0S Pro Dongle",
+            interfaceNumber: 1)
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.starts(with: [0x04, 0x20, 0x00, 0x1A, 0x06]) else {
+                    return nil
+                }
+                var frame = [UInt8](repeating: 0, count: 64)
+                frame.replaceSubrange(0..<6, with: [0x04, 0x20, 0x00, 0x1A, 0x06, 0x00])
+                frame[7] = 0
+                frame[8] = 64
+                frame[9] = 1
+                return frame
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 64)
+        XCTAssertEqual(reading.charging, true)
+    }
+
+    func testDeclarativeFamilyParsesAulaUnnumberedReport() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x0C45,
+            productID: 0xFEFE,
+            usagePage: 0xFF60,
+            usage: 0x0061,
+            inputBytes: 33,
+            outputBytes: 33,
+            productName: "AULA F87ProV2D Dongle",
+            interfaceNumber: 3)
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.starts(with: [0x00, 0xAA, 0x10, 0x18, 0x00]) else {
+                    return nil
+                }
+                var frame = [UInt8](repeating: 0, count: 32)
+                frame[0] = 0x55
+                frame[1] = 0x10
+                frame[2] = 0x18
+                frame[3] = 0x00
+                frame[25] = 55
+                return frame
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 55)
+        XCTAssertEqual(reading.kind, .keyboard)
+    }
+
     func testDeviceReadingCacheRoundTrip() throws {
         let reading = DeviceReading(
             id: "test-device",

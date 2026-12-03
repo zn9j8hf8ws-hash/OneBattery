@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "cherry_mx20s",
+  "name": "CHERRY MX 2.0S WL Pro",
+  "kind": "keyboard",
+  "verificationLevel": "C",
+  "source": {
+    "project": "MyFinder / cherry-battery-state",
+    "url": "https://github.com/wushuai0802/myfinder-device-battery/blob/main/engine/providers/cherry.py",
+    "revision": "main",
+    "license": "AGPL-3.0-only",
+    "origin": "MyFinder independent CHERRY battery provider",
+    "evidence": "046A:01E0/01DE, interface 1, FF1C:0092, report 04, 64-byte input/output. Reply byte 8 percent, byte 9 charging."
+  },
+  "devices": [
+    {
+      "vendorId": "046A",
+      "productId": "01E0",
+      "name": "CHERRY MX 2.0S WL Pro",
+      "productString": "MX 2.0S Pro Dongle"
+    },
+    {
+      "vendorId": "046A",
+      "productId": "01DE",
+      "name": "CHERRY MX 2.0S WL Pro",
+      "productString": "MX 2.0S WL Pro"
+    }
+  ],
+  "collections": [
+    {
+      "usagePage": "FF1C",
+      "usage": "0092"
+    }
+  ],
+  "interface": 1,
+  "reports": {
+    "input": {
+      "id": "04",
+      "length": 64
+    },
+    "output": {
+      "id": "04",
+      "length": 64
+    }
+  },
+  "reads": [
+    {
+      "name": "battery",
+      "transport": "output",
+      "request": "04 20 00 1A 06",
+      "timeoutMs": 1000,
+      "maxReads": 32,
+      "reply": {
+        "length": 64,
+        "match": [
+          {
+            "at": 0,
+            "eq": "04"
+          },
+          {
+            "at": 1,
+            "eq": "20"
+          },
+          {
+            "at": 2,
+            "eq": "00"
+          },
+          {
+            "at": 3,
+            "eq": "1A"
+          },
+          {
+            "at": 4,
+            "eq": "06"
+          },
+          {
+            "at": 7,
+            "eq": "00"
+          }
+        ],
+        "percent": {
+          "at": 8,
+          "min": 1,
+          "max": 100
+        },
+        "charging": {
+          "at": 9,
+          "eq": "01"
+        }
+      }
+    }
+  ],
+  "standAsideFor": []
+}
