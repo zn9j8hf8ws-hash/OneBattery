@@ -58,6 +58,12 @@ enum HIDRuleRegistry {
                 matched.append(RazerFeatureProtocol(definition: definition))
             case .declarativeFamily:
                 break
+            case .hyperXCloudII:
+                matched.append(HyperXCloudProtocol(
+                    definition: definition, variant: .cloudII))
+            case .hyperXCloudIII:
+                matched.append(HyperXCloudProtocol(
+                    definition: definition, variant: .cloudIII))
             }
         }
         if matched.isEmpty {

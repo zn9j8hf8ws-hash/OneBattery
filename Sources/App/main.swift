@@ -45,19 +45,6 @@ if args.count > 1 && args[1] == "--notify" {
     exit(0)
 }
 
-if args.count > 1 && args[1] == "--audio" {
-    let devices = AudioController.outputDevices()
-    print("输出设备数:", devices.count)
-    for d in devices {
-        print(" -", d.name, "(\(d.id))")
-    }
-    if let def = AudioController.defaultOutputDevice() {
-        print("默认设备音量:", AudioController.volume(for: def),
-              "静音:", AudioController.isMuted(def))
-    }
-    exit(0)
-}
-
 if args.count > 1 && args[1] == "--update" {
     let sem = DispatchSemaphore(value: 0)
     Task {

@@ -51,6 +51,8 @@ enum ProtocolAdapterID: String, Codable, Sendable {
     case weikavNut75
     case razerFeature
     case declarativeFamily
+    case hyperXCloudII
+    case hyperXCloudIII
 }
 
 struct ProtocolDeviceMatch: Codable, Sendable {

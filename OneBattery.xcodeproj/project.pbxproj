@@ -27,7 +27,7 @@
 		5442624F18764AAE1E2774AF /* fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 015BBB3577BDAB1BB28092CA /* fixtures */; };
 		5A279611EE9A63FBA9B42365 /* NotificationTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEAE3B100B715526490EAEE5 /* NotificationTester.swift */; };
 		5B64D1202A1EF40BDB181543 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A89617C4B25CABDC9E8D4011 /* Assets.xcassets */; };
-		73BB27970BA1BE2E400FF091 /* AudioSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B63AEA9B7C72B47EB914D8 /* AudioSection.swift */; };
+		61D420451A0768E6443368A6 /* HyperXCloudProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE7A3747BBA269CEB9231EA /* HyperXCloudProtocol.swift */; };
 		73F03908CA53B4F46DE65B43 /* DeviceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EFEBE42A8BA82B0BAD946FF /* DeviceCatalog.swift */; };
 		797E72C1CAA3FA7F20D9E7BF /* RazerFeatureProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */; };
 		7A683BDFD024B5832B38A8EA /* QuietHoursRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C4F23145B8F694DA9A10C0 /* QuietHoursRule.swift */; };
@@ -50,7 +50,6 @@
 		CB8CB5C18B668F9E96D29C6C /* upstream-licenses in Resources */ = {isa = PBXBuildFile; fileRef = 39A17D249FABE0DD630BB8BA /* upstream-licenses */; };
 		CC4397041B528019B5C85A9B /* DeviceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76159CA4409B708B8D3EA47F /* DeviceStore.swift */; };
 		CF749B50C19733E8DB29A5CB /* ProtocolTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4281BE7784B6AF27ED70260B /* ProtocolTestSupport.swift */; };
-		CF9C86653561C12FB91E18F8 /* AudioController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E578BED65761AD811C1EC5A8 /* AudioController.swift */; };
 		D00A102B712CA8D2BDF8DFB5 /* ReplayHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB95848E16B72DE4D59ABD1 /* ReplayHarness.swift */; };
 		D0CBDF976992F95813B680E5 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 996EC8B2B20278D815BFE6CC /* THIRD_PARTY_NOTICES.md */; };
 		DDAA8D48A58AF688B146F4A9 /* G3MProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28FD229E0BE4F1C74F745FE /* G3MProtocolTests.swift */; };
@@ -117,7 +116,6 @@
 		4E465CD6691088EEA0191C2E /* PmsetAccessoryReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PmsetAccessoryReader.swift; sourceTree = "<group>"; };
 		522E6224B6719A7F1C4E5DB1 /* BatteryEstimate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryEstimate.swift; sourceTree = "<group>"; };
 		5438003847C5F23CDB077676 /* ReadingHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingHistory.swift; sourceTree = "<group>"; };
-		54B63AEA9B7C72B47EB914D8 /* AudioSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSection.swift; sourceTree = "<group>"; };
 		55B654361E47CF72AB162A69 /* ReadingCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingCache.swift; sourceTree = "<group>"; };
 		5D528371D816FEE986C094DC /* OneBatteryWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OneBatteryWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E92F94003547AB77E66052D /* declarative-families */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "declarative-families"; path = "Resources/declarative-families"; sourceTree = SOURCE_ROOT; };
@@ -137,6 +135,7 @@
 		AE1900C648D0C9A97D533FD3 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AEAE3B100B715526490EAEE5 /* NotificationTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationTester.swift; sourceTree = "<group>"; };
 		BAB95848E16B72DE4D59ABD1 /* ReplayHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplayHarness.swift; sourceTree = "<group>"; };
+		BEE7A3747BBA269CEB9231EA /* HyperXCloudProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HyperXCloudProtocol.swift; sourceTree = "<group>"; };
 		C28FD229E0BE4F1C74F745FE /* G3MProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = G3MProtocolTests.swift; sourceTree = "<group>"; };
 		C430B113DF7C8670CB44ABBC /* OneBatteryTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OneBatteryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C56B6A392C735C79514B21FD /* DiagnosticExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticExporter.swift; sourceTree = "<group>"; };
@@ -146,7 +145,6 @@
 		D55E1E4349315751C314B7E6 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
 		D74EB0E34D1054C767184F78 /* ProtocolPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolPack.swift; sourceTree = "<group>"; };
 		DC1E65DF61DD18F24731F7D0 /* FlydigiProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlydigiProtocolTests.swift; sourceTree = "<group>"; };
-		E578BED65761AD811C1EC5A8 /* AudioController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioController.swift; sourceTree = "<group>"; };
 		E5E6BE420ECC48BF255D0C85 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		EE4A54964399F5666DAA7676 /* MCHOSEGLWProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCHOSEGLWProtocolTests.swift; sourceTree = "<group>"; };
 		F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCHOSEGLWProtocol.swift; sourceTree = "<group>"; };
@@ -225,7 +223,6 @@
 		6F5DA82B40E43407D01FCD98 /* UI */ = {
 			isa = PBXGroup;
 			children = (
-				54B63AEA9B7C72B47EB914D8 /* AudioSection.swift */,
 				4BA09074C38ADC97B2BC31F1 /* ContentView.swift */,
 				61DA7109837E82BE15126CF3 /* DeviceLayouts.swift */,
 				76159CA4409B708B8D3EA47F /* DeviceStore.swift */,
@@ -259,6 +256,7 @@
 				18CAD9343FFF5B401E1C65FE /* Compx17Protocol.swift */,
 				92BF7E375E45E3E911576B5D /* DeclarativeFamilyProtocol.swift */,
 				FA6442822F33306E98E10ECC /* FixedReportProtocol.swift */,
+				BEE7A3747BBA269CEB9231EA /* HyperXCloudProtocol.swift */,
 				F3ACECF372740BE679680C02 /* MCHOSEGLWProtocol.swift */,
 				4719B3E9FCE2B7740B2E50EF /* RazerFeatureProtocol.swift */,
 			);
@@ -307,7 +305,6 @@
 			isa = PBXGroup;
 			children = (
 				843F9763B4142A6B20DD074D /* Protocols */,
-				E578BED65761AD811C1EC5A8 /* AudioController.swift */,
 				3635C95AC705CEFBD507705D /* BuiltInProtocolDefinitions.swift */,
 				7562C7D20031DA1A5D4F826B /* HIDEngine.swift */,
 				FB0AFB269C3E3D96C6698849 /* HIDProtocolCore.swift */,
@@ -468,8 +465,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				1BAFFB852B6E5E35BE7FDE33 /* AppDelegate.swift in Sources */,
-				CF9C86653561C12FB91E18F8 /* AudioController.swift in Sources */,
-				73BB27970BA1BE2E400FF091 /* AudioSection.swift in Sources */,
 				BA8741359D8DA6942A1AB2FA /* BatteryEstimate.swift in Sources */,
 				BFC45042DDA3893284988B1F /* BuiltInProtocolDefinitions.swift in Sources */,
 				8C5858A4D35E728E9B57BA59 /* Compx17Protocol.swift in Sources */,
@@ -486,6 +481,7 @@
 				33B519B50C5AEB6605BAAA43 /* HIDProtocolCore.swift in Sources */,
 				2EFC3320F9B466DA0D9D8073 /* HIDRuleRegistry.swift in Sources */,
 				1DC7882A004DD347D47717A8 /* HistoryView.swift in Sources */,
+				61D420451A0768E6443368A6 /* HyperXCloudProtocol.swift in Sources */,
 				2AEA436F59981043063100BC /* MCHOSEGLWProtocol.swift in Sources */,
 				5A279611EE9A63FBA9B42365 /* NotificationTester.swift in Sources */,
 				E9E62096C723F593C6E128A3 /* PmsetAccessoryReader.swift in Sources */,

@@ -170,8 +170,8 @@ final class OneBatteryTests: XCTestCase {
     func testBuiltInPackContainsMultipleProtocolAdapters() throws {
         let pack = HIDRuleRegistry.currentPack
 
-        XCTAssertEqual(pack.devices.count, 9)
-        XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 9)
+        XCTAssertEqual(pack.devices.count, 16)
+        XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 11)
     }
 
     func testDeclarativeFamilyProtocolsAreLoaded() {
@@ -307,6 +307,83 @@ final class OneBatteryTests: XCTestCase {
         XCTAssertTrue(reading.ok)
         XCTAssertEqual(reading.level, 55)
         XCTAssertEqual(reading.kind, .keyboard)
+    }
+
+    func testHyperXCloudIIBatteryAndCharging() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x03F0,
+            productID: 0x0696,
+            usagePage: 0xFF90,
+            usage: 0x0303,
+            inputBytes: 20,
+            outputBytes: 52,
+            productName: "HyperX Cloud II Wireless")
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.starts(with: [0x06, 0xFF, 0xBB]) else {
+                    return nil
+                }
+                if payload[3] == 0x02 {
+                    var frame = [UInt8](repeating: 0, count: 20)
+                    frame.replaceSubrange(
+                        0..<4, with: [0x06, 0xFF, 0xBB, 0x02])
+                    frame[7] = 72
+                    return frame
+                }
+                if payload[3] == 0x03 {
+                    var frame = [UInt8](repeating: 0, count: 20)
+                    frame.replaceSubrange(
+                        0..<4, with: [0x06, 0xFF, 0xBB, 0x03])
+                    frame[4] = 1
+                    return frame
+                }
+                return nil
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 72)
+        XCTAssertEqual(reading.charging, true)
+        XCTAssertEqual(reading.kind, .headphone)
+    }
+
+    func testHyperXCloudIIIBatteryAndCharging() throws {
+        let context = HIDMatchContext(
+            vendorID: 0x03F0,
+            productID: 0x05B7,
+            usagePage: 0xFF13,
+            usage: 0x0001,
+            inputBytes: 64,
+            outputBytes: 62,
+            productName: "HyperX Cloud III Wireless")
+        let rule = try XCTUnwrap(HIDRuleRegistry.rules(context).first)
+        let io = HIDDeviceIO(
+            exchange: { _, _, _ in nil },
+            transferFrame: { payload, _, _, _ in
+                guard payload.starts(with: [0x66]) else { return nil }
+                var frame = [UInt8](repeating: 0, count: 64)
+                frame[0] = 0x66
+                if payload[1] == 0x89 {
+                    frame[1] = 0x89
+                    frame[3] = 1
+                    frame[4] = 55
+                    return frame
+                }
+                if payload[1] == 0x8A {
+                    frame[1] = 0x8A
+                    frame[2] = 2
+                    return frame
+                }
+                return nil
+            })
+
+        let reading = rule.read(io: io)
+        XCTAssertTrue(reading.ok)
+        XCTAssertEqual(reading.level, 55)
+        XCTAssertEqual(reading.charging, true)
+        XCTAssertEqual(reading.kind, .headphone)
     }
 
     func testDeviceReadingCacheRoundTrip() throws {

@@ -150,6 +150,125 @@ enum BuiltInProtocolDefinitions {
         evidenceReference: "BatteryHub Rust razer.rs and OpenRazer protocol facts",
         unverified: ["具体型号覆盖", "目标实机读取", "Synapse 共存", "休眠响应"])
 
+    static let hyperXCloudIIPrimary = ProtocolDeviceDefinition(
+        id: "hyperx-cloud2-0696",
+        adapter: .hyperXCloudII,
+        name: "HyperX Cloud II Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "0696",
+            usagePage: "FF90",
+            usage: "0303",
+            inputBytes: 20,
+            outputBytes: 52),
+        evidenceReference: "MyFinder hyperx.py / HeadsetControl protocol facts",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud2")
+
+    static let hyperXCloudIIAlternate = ProtocolDeviceDefinition(
+        id: "hyperx-cloud2-018b",
+        adapter: .hyperXCloudII,
+        name: "HyperX Cloud II Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "018B",
+            usagePage: "FF90",
+            usage: "0303",
+            inputBytes: 20,
+            outputBytes: 52),
+        evidenceReference: "MyFinder hyperx.py / HeadsetControl protocol facts",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud2")
+
+    static let hyperXCloudIII05B7 = ProtocolDeviceDefinition(
+        id: "hyperx-cloud3-05b7",
+        adapter: .hyperXCloudIII,
+        name: "HyperX Cloud III Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "05B7",
+            usagePage: "FF13",
+            usage: "0001",
+            inputBytes: 64,
+            outputBytes: 62),
+        evidenceReference: "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud3")
+
+    static let hyperXCloudIII0C9D = ProtocolDeviceDefinition(
+        id: "hyperx-cloud3-0c9d",
+        adapter: .hyperXCloudIII,
+        name: "HyperX Cloud III Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "0C9D",
+            usagePage: "FF13",
+            usage: "0001",
+            inputBytes: 64,
+            outputBytes: 62),
+        evidenceReference: "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud3")
+
+    static let hyperXCloudIII0FCC = ProtocolDeviceDefinition(
+        id: "hyperx-cloud3-0fcc",
+        adapter: .hyperXCloudIII,
+        name: "HyperX Cloud III Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "0FCC",
+            usagePage: "FF13",
+            usage: "0001",
+            inputBytes: 64,
+            outputBytes: 62),
+        evidenceReference: "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud3")
+
+    static let hyperXCloudIICorePrimary = ProtocolDeviceDefinition(
+        id: "hyperx-cloud2-core-0995",
+        adapter: .hyperXCloudIII,
+        name: "HyperX Cloud II Core Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "0995",
+            usagePage: "FF13",
+            usage: "0001",
+            inputBytes: 64,
+            outputBytes: 62),
+        evidenceReference: "MyFinder hyperx_cloud3.py Cloud II Core branch",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud2-core")
+
+    static let hyperXCloudIICoreAlternate = ProtocolDeviceDefinition(
+        id: "hyperx-cloud2-core-0795",
+        adapter: .hyperXCloudIII,
+        name: "HyperX Cloud II Core Wireless",
+        kind: .headphone,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "03F0",
+            productId: "0795",
+            usagePage: "FF13",
+            usage: "0001",
+            inputBytes: 64,
+            outputBytes: 62),
+        evidenceReference: "MyFinder hyperx_cloud3.py Cloud II Core branch",
+        unverified: ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+        mergeGroup: "hyperx-cloud2-core")
+
     static let all = [
         vgnF1,
         mchoseK99,
@@ -160,5 +279,12 @@ enum BuiltInProtocolDefinitions {
         deluxM900,
         weikavNut75,
         razerFeature,
+        hyperXCloudIIPrimary,
+        hyperXCloudIIAlternate,
+        hyperXCloudIII05B7,
+        hyperXCloudIII0C9D,
+        hyperXCloudIII0FCC,
+        hyperXCloudIICorePrimary,
+        hyperXCloudIICoreAlternate,
     ]
 }

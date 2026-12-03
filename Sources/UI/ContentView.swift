@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct ContentView: View {
     @ObservedObject var store: DeviceStore
@@ -11,8 +12,7 @@ struct ContentView: View {
             if showSettings {
                 SettingsView(
                     store: store,
-                    settings: settings,
-                    onDone: { showSettings = false })
+                    settings: settings)
             } else if showHistory {
                 HistoryView(store: store, onDone: { showHistory = false })
             } else {
@@ -24,6 +24,11 @@ struct ContentView: View {
             showSettings = false
             showHistory = false
         }
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSPopover.didCloseNotification)) { _ in
+            showSettings = false
+            showHistory = false
+        }
     }
 
     private var mainContent: some View {
@@ -32,9 +37,6 @@ struct ContentView: View {
             Divider().padding(.bottom, 10)
 
             deviceArea
-                .padding(.horizontal, 14)
-
-            AudioSection()
                 .padding(.horizontal, 14)
                 .padding(.bottom, 10)
 

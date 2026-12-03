@@ -15,11 +15,17 @@ struct RingCard: View {
                     .stroke(levelColor(reading.level),
                             style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Text(reading.level.map { "\($0)" } ?? "--")
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
+                VStack(spacing: 1) {
+                    Image(systemName: deviceIcon(for: reading.kind))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(levelColor(reading.level))
+                    Text(reading.level.map { "\($0)%" } ?? "--")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .monospacedDigit()
+                }
             }
-            .frame(width: 46, height: 46)
+            .frame(width: 50, height: 50)
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
@@ -38,7 +44,7 @@ struct RingCard: View {
                             .lineLimit(1)
                     }
                 }
-                Text(reading.detail)
+                Text(secondaryText)
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -48,6 +54,16 @@ struct RingCard: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(cardFill))
         .opacity(reading.state == .live ? 1 : 0.65)
+    }
+
+    private var secondaryText: String {
+        if let estimate = reading.estimate {
+            return "预计剩余 \(estimate.remainingText)"
+        }
+        if reading.charging == true {
+            return "正在充电"
+        }
+        return "续航估算中"
     }
 }
 

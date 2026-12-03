@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": 2026120302,
+  "version": 2026120304,
   "generatedFrom": "OneBattery built-in adapters and verified protocol notes",
   "devices": [
     {
@@ -156,6 +156,132 @@
         "vendorId": "1532",
         "productId": "*",
         "featureBytes": 91
+      }
+    },
+    {
+      "id": "hyperx-cloud2-0696",
+      "adapter": "hyperXCloudII",
+      "name": "HyperX Cloud II Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx.py / HeadsetControl protocol facts",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud2",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "0696",
+        "usagePage": "FF90",
+        "usage": "0303",
+        "inputBytes": 20,
+        "outputBytes": 52
+      }
+    },
+    {
+      "id": "hyperx-cloud2-018b",
+      "adapter": "hyperXCloudII",
+      "name": "HyperX Cloud II Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx.py / HeadsetControl protocol facts",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud2",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "018B",
+        "usagePage": "FF90",
+        "usage": "0303",
+        "inputBytes": 20,
+        "outputBytes": 52
+      }
+    },
+    {
+      "id": "hyperx-cloud3-05b7",
+      "adapter": "hyperXCloudIII",
+      "name": "HyperX Cloud III Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud3",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "05B7",
+        "usagePage": "FF13",
+        "usage": "0001",
+        "inputBytes": 64,
+        "outputBytes": 62
+      }
+    },
+    {
+      "id": "hyperx-cloud3-0c9d",
+      "adapter": "hyperXCloudIII",
+      "name": "HyperX Cloud III Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud3",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "0C9D",
+        "usagePage": "FF13",
+        "usage": "0001",
+        "inputBytes": 64,
+        "outputBytes": 62
+      }
+    },
+    {
+      "id": "hyperx-cloud3-0fcc",
+      "adapter": "hyperXCloudIII",
+      "name": "HyperX Cloud III Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx_cloud3.py / HyperHeadset protocol facts",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud3",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "0FCC",
+        "usagePage": "FF13",
+        "usage": "0001",
+        "inputBytes": 64,
+        "outputBytes": 62
+      }
+    },
+    {
+      "id": "hyperx-cloud2-core-0995",
+      "adapter": "hyperXCloudIII",
+      "name": "HyperX Cloud II Core Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx_cloud3.py Cloud II Core branch",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud2-core",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "0995",
+        "usagePage": "FF13",
+        "usage": "0001",
+        "inputBytes": 64,
+        "outputBytes": 62
+      }
+    },
+    {
+      "id": "hyperx-cloud2-core-0795",
+      "adapter": "hyperXCloudIII",
+      "name": "HyperX Cloud II Core Wireless",
+      "kind": "headphone",
+      "verificationLevel": "C",
+      "evidenceReference": "MyFinder hyperx_cloud3.py Cloud II Core branch",
+      "unverified": ["macOS 实机读取", "休眠与重连", "厂商软件共存"],
+      "mergeGroup": "hyperx-cloud2-core",
+      "match": {
+        "vendorId": "03F0",
+        "productId": "0795",
+        "usagePage": "FF13",
+        "usage": "0001",
+        "inputBytes": 64,
+        "outputBytes": 62
       }
     }
   ],

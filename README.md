@@ -29,6 +29,9 @@ The runtime HID registry currently contains these explicit read-only profiles:
 - DELUX GH8K / M900 Ultra / `3554:FB26`
 - WEIKAV NUT75 / `0C45:FEF9`
 - Razer 91-byte Feature Report family / `1532:*`
+- HyperX Cloud II Wireless / `03F0:0696`, `03F0:018B`
+- HyperX Cloud III Wireless / `03F0:05B7`, `03F0:0C9D`, `03F0:0FCC`
+- HyperX Cloud II Core Wireless / `03F0:0995`, `03F0:0795`
 
 In addition to those native Swift adapters, 37 MyFinder declarative protocol
 families are executed by a shared Swift protocol engine. They provide 158
@@ -109,7 +112,7 @@ APP="build/DerivedData/Build/Products/Debug/OneBattery.app"
 ```
 
 The app also supports `--once`, `--widget-check`, `--catalog`, `--diag`,
-`--device-pack-status`, `--device-pack-update`, `--audio`, and `--update`.
+`--device-pack-status`, `--device-pack-update`, and `--update`.
 
 ## Protocol Pack Updates
 

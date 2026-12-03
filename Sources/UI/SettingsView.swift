@@ -191,7 +191,6 @@ final class SettingsStore: ObservableObject {
 struct SettingsView: View {
     @ObservedObject var store: DeviceStore
     @ObservedObject var settings: SettingsStore
-    var onDone: () -> Void
     @State private var diagnosticResult: String?
     @State private var diagnosticURL: URL?
     @State private var packResult: String?
@@ -203,9 +202,6 @@ struct SettingsView: View {
             HStack {
                 Text("设置")
                     .font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Button("关闭") { onDone() }
-                    .keyboardShortcut(.defaultAction)
             }
             Divider()
 
