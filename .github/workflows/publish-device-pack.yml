@@ -2,11 +2,6 @@ name: Publish Device Pack
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - Resources/device-pack.json
-      - scripts/device-pack-tool.swift
-      - scripts/publish-device-pack.sh
 
 permissions:
   contents: write
