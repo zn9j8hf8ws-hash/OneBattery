@@ -1,0 +1,302 @@
+import Foundation
+import CryptoKit
+import XCTest
+@testable import OneBattery
+
+final class OneBatteryTests: XCTestCase {
+    func testHIDRulesRequireExactProductAndReportSizes() {
+        XCTAssertNotNil(HIDRuleRegistry.rule(HIDMatchContext(
+            vendorID: 0x3837, productID: 0x3033, usagePage: 1, usage: 0,
+            inputBytes: 64, outputBytes: 64, productName: "MCHOSE K99 V3 2.4G")))
+        XCTAssertNil(HIDRuleRegistry.rule(HIDMatchContext(
+            vendorID: 0x3837, productID: 0x3033, usagePage: 1, usage: 0,
+            inputBytes: 64, outputBytes: 64, productName: "Unknown keyboard")))
+        XCTAssertNil(HIDRuleRegistry.rule(HIDMatchContext(
+            vendorID: 0x3554, productID: 0xF503, usagePage: 0xFF05, usage: 0,
+            inputBytes: 8, outputBytes: 17, productName: "VGN Mouse")))
+    }
+
+    func testDuplicateProtocolDeviceIDsAreRejected() {
+        let device = BuiltInProtocolDefinitions.vgnF1
+        let pack = ProtocolPack(
+            schema: 2, version: 2, generatedFrom: "test",
+            devices: [device, device], disabled: [])
+
+        XCTAssertThrowsError(try ProtocolPackValidation.validate(pack))
+    }
+
+    func testSharedExactMatchIsRejectedAsAmbiguous() {
+        let first = BuiltInProtocolDefinitions.vgnF1
+        let second = ProtocolDeviceDefinition(
+            id: "vgn-conflict",
+            adapter: .compx17,
+            name: "VGN conflict",
+            kind: .mouse,
+            verificationLevel: .C,
+            match: first.match,
+            evidenceReference: "test conflict")
+        let pack = ProtocolPack(
+            schema: 2, version: 2, generatedFrom: "test",
+            devices: [first, second], disabled: [])
+
+        XCTAssertThrowsError(try ProtocolPackValidation.validate(pack))
+    }
+
+    func testRegistryRejectsAmbiguousPackAtRuntime() {
+        let original = HIDRuleRegistry.currentPack
+        let source = HIDRuleRegistry.currentSource
+        let first = BuiltInProtocolDefinitions.vgnF1
+        let second = ProtocolDeviceDefinition(
+            id: "vgn-runtime-conflict",
+            adapter: .compx17,
+            name: "VGN runtime conflict",
+            kind: .mouse,
+            verificationLevel: .C,
+            match: first.match,
+            evidenceReference: "test conflict")
+        HIDRuleRegistry.install(
+            pack: ProtocolPack(
+                schema: 2, version: 2, generatedFrom: "test",
+                devices: [first, second], disabled: []),
+            source: "test")
+        let context = HIDMatchContext(
+            vendorID: 0x3554, productID: 0xF503, usagePage: 0xFF05, usage: 0,
+            inputBytes: 17, outputBytes: 17, productName: "VGN Mouse")
+
+        XCTAssertEqual(HIDRuleRegistry.rules(context).count, 2)
+        XCTAssertNil(HIDRuleRegistry.rule(context))
+        HIDRuleRegistry.install(pack: original, source: source)
+    }
+
+    func testInterfaceAndExactProductMatch() {
+        let match = ProtocolDeviceMatch(
+            vendorId: "3837",
+            productId: "3033",
+            usagePage: "0001",
+            usage: "0000",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: "K99",
+            productNameEquals: "MCHOSE K99 V3 2.4G",
+            interfaceNumber: 1,
+            locationID: 0x1234)
+        let context = HIDMatchContext(
+            vendorID: 0x3837, productID: 0x3033, usagePage: 1, usage: 0,
+            inputBytes: 64, outputBytes: 64,
+            productName: "MCHOSE K99 V3 2.4G",
+            interfaceNumber: 1, locationID: 0x1234)
+
+        XCTAssertTrue(match.matches(context))
+        XCTAssertFalse(match.matches(HIDMatchContext(
+            vendorID: 0x3837, productID: 0x3033, usagePage: 1, usage: 0,
+            inputBytes: 64, outputBytes: 64,
+            productName: "MCHOSE K99 V3 2.4G",
+            interfaceNumber: 2, locationID: 0x1234)))
+    }
+
+    func testRemotePackCannotPromoteVerificationLevel() {
+        let previous = ProtocolPack(
+            schema: 2, version: 2, generatedFrom: "test",
+            devices: [BuiltInProtocolDefinitions.aulaV9Pro], disabled: [])
+        let promoted = ProtocolDeviceDefinition(
+            id: BuiltInProtocolDefinitions.aulaV9Pro.id,
+            adapter: BuiltInProtocolDefinitions.aulaV9Pro.adapter,
+            name: BuiltInProtocolDefinitions.aulaV9Pro.name,
+            kind: BuiltInProtocolDefinitions.aulaV9Pro.kind,
+            verificationLevel: .A,
+            match: BuiltInProtocolDefinitions.aulaV9Pro.match,
+            evidenceReference: "unverified promotion")
+        let candidate = ProtocolPack(
+            schema: 2, version: 3, generatedFrom: "test",
+            devices: [promoted], disabled: [])
+
+        XCTAssertThrowsError(try ProtocolPackUpgradePolicy.validate(
+            previous: previous, candidate: candidate))
+    }
+
+    func testReadingsWithSameMergeKeyBecomeOneLogicalDevice() {
+        let receiver = DeviceReading(
+            id: "receiver", name: "Mouse", level: 80, charging: false,
+            detail: "receiver", ok: true, kind: .mouse,
+            transport: "2.4G", state: .live,
+            observedAt: Date(timeIntervalSince1970: 10),
+            mergeKey: "mouse-logical")
+        let cable = DeviceReading(
+            id: "cable", name: "Mouse", level: 82, charging: true,
+            detail: "cable", ok: true, kind: .mouse,
+            transport: "USB", state: .live,
+            observedAt: Date(timeIntervalSince1970: 20),
+            mergeKey: "mouse-logical")
+
+        let merged = DeviceReadingMerger.merge([receiver, cable])
+
+        XCTAssertEqual(merged.count, 1)
+        XCTAssertEqual(merged[0].id, "mouse-logical")
+        XCTAssertEqual(merged[0].level, 82)
+        XCTAssertEqual(merged[0].charging, true)
+        XCTAssertEqual(merged[0].transport, "2.4G + USB")
+    }
+
+    func testDisabledProtocolDeviceIsNotMatched() throws {
+        let original = HIDRuleRegistry.currentPack
+        let originalSource = HIDRuleRegistry.currentSource
+        let pack = ProtocolPack(
+            schema: 2, version: 2, generatedFrom: "test",
+            devices: [BuiltInProtocolDefinitions.vgnF1],
+            disabled: [BuiltInProtocolDefinitions.vgnF1.id])
+        try ProtocolPackValidation.validate(pack)
+        HIDRuleRegistry.install(pack: pack, source: "测试")
+
+        XCTAssertNil(HIDRuleRegistry.rule(HIDMatchContext(
+            vendorID: 0x3554, productID: 0xF503, usagePage: 0xFF05, usage: 0,
+            inputBytes: 17, outputBytes: 17, productName: "VGN Mouse")))
+
+        HIDRuleRegistry.install(pack: original, source: originalSource)
+    }
+
+    func testEd25519ProtocolPackSignature() throws {
+        let key = Curve25519.Signing.PrivateKey()
+        let data = Data("device-pack".utf8)
+        let signature = try key.signature(for: data)
+
+        XCTAssertTrue(DevicePackUpdater.verifySignature(
+            signature, data: data,
+            publicKey: key.publicKey.rawRepresentation))
+        XCTAssertFalse(DevicePackUpdater.verifySignature(
+            signature, data: Data("changed".utf8),
+            publicKey: key.publicKey.rawRepresentation))
+    }
+
+    func testBuiltInPackContainsMultipleProtocolAdapters() throws {
+        let pack = HIDRuleRegistry.currentPack
+
+        XCTAssertEqual(pack.devices.count, 9)
+        XCTAssertEqual(Set(pack.devices.map(\.adapter)).count, 9)
+    }
+
+    func testDeviceReadingCacheRoundTrip() throws {
+        let reading = DeviceReading(
+            id: "test-device",
+            name: "Test",
+            level: 85,
+            charging: false,
+            detail: "test reading",
+            ok: true,
+            kind: .mouse,
+            transport: "2.4G/USB",
+            source: .hid,
+            state: .live,
+            observedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(
+            DeviceReading.self,
+            from: encoder.encode(reading))
+
+        XCTAssertEqual(decoded.id, reading.id)
+        XCTAssertEqual(decoded.level, 85)
+        XCTAssertEqual(decoded.observedAt, reading.observedAt)
+    }
+
+    func testQuietHoursAcrossMidnight() {
+        let calendar = Calendar(identifier: .gregorian)
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let startOfDay = calendar.startOfDay(for: day)
+        func at(_ hour: Int, _ minute: Int = 0) -> Date {
+            calendar.date(byAdding: .minute, value: hour * 60 + minute, to: startOfDay)!
+        }
+
+        XCTAssertFalse(QuietHoursRule.isActive(
+            now: at(19, 59), startMinute: 20 * 60, endMinute: 9 * 60,
+            calendar: calendar))
+        XCTAssertTrue(QuietHoursRule.isActive(
+            now: at(20), startMinute: 20 * 60, endMinute: 9 * 60,
+            calendar: calendar))
+        XCTAssertTrue(QuietHoursRule.isActive(
+            now: at(8, 59), startMinute: 20 * 60, endMinute: 9 * 60,
+            calendar: calendar))
+        XCTAssertFalse(QuietHoursRule.isActive(
+            now: at(9), startMinute: 20 * 60, endMinute: 9 * 60,
+            calendar: calendar))
+    }
+
+    func testWidgetSnapshotRoundTrip() throws {
+        let snapshot = WidgetSnapshot(
+            updatedAt: Date(timeIntervalSince1970: 1_700_000_000),
+            devices: [
+                WidgetDevice(
+                    id: "hid-3554f503-1234",
+                    name: "VGN F1",
+                    kind: "mouse",
+                    transport: "2.4G/USB",
+                    level: 50,
+                    charging: false,
+                    state: "live",
+                    observedAt: Date(timeIntervalSince1970: 1_700_000_000))
+            ])
+
+        let data = try XCTUnwrap(WidgetSnapshotIO.encode(snapshot))
+        let decoded = try XCTUnwrap(WidgetSnapshotIO.decode(data))
+
+        XCTAssertEqual(decoded.devices.first?.id, "hid-3554f503-1234")
+        XCTAssertEqual(decoded.devices.first?.level, 50)
+        XCTAssertEqual(decoded.devices.first?.state, "live")
+    }
+
+    func testLegacyWidgetSnapshotDecodes() throws {
+        let data = Data("""
+        {
+          "updatedAt": "2026-11-19T10:00:00Z",
+          "devices": [{
+            "name": "VGN F1",
+            "kind": "mouse",
+            "transport": "2.4G/USB",
+            "level": 50,
+            "charging": false
+          }]
+        }
+        """.utf8)
+        let snapshot = try XCTUnwrap(WidgetSnapshotIO.decode(data))
+
+        XCTAssertEqual(snapshot.devices.first?.id, "mouse-vgn f1")
+        XCTAssertEqual(snapshot.devices.first?.state, "stale")
+        XCTAssertEqual(snapshot.devices.first?.level, 50)
+    }
+
+    func testDiagnosticIdentifiersAreRedacted() {
+        let value = DiagnosticExporter.redacted("08:12:87:ED:4C:DB")
+
+        XCTAssertTrue(value.hasPrefix("redacted-"))
+        XCTAssertFalse(value.contains("08:12:87"))
+        XCTAssertEqual(value, DiagnosticExporter.redacted("08:12:87:ED:4C:DB"))
+    }
+
+    func testBluetoothParserDropsInvalidCapacity() {
+        let xml = accessoryXML(name: "Invalid", capacity: 120, charging: false)
+            + accessoryXML(name: "Valid", capacity: 55, charging: true)
+        let accessories = PmsetAccessoryReader.parse(xml)
+
+        XCTAssertEqual(accessories.count, 1)
+        XCTAssertEqual(accessories.first?.name, "Valid")
+        XCTAssertEqual(accessories.first?.level, 55)
+        XCTAssertEqual(accessories.first?.charging, true)
+    }
+
+    private func accessoryXML(name: String, capacity: Int, charging: Bool) -> String {
+        """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <plist version="1.0">
+        <dict>
+          <key>Type</key><string>Mouse</string>
+          <key>Name</key><string>\(name)</string>
+          <key>Current Capacity</key><integer>\(capacity)</integer>
+          <key>Accessory Identifier</key><string>id-\(name)</string>
+          <key>Accessory Category</key><string>Mouse</string>
+          <key>Is Charging</key><\(charging ? "true" : "false")/>
+        </dict>
+        </plist>
+        """
+    }
+}

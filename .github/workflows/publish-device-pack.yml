@@ -1,0 +1,44 @@
+name: Publish Device Pack
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - Resources/device-pack.json
+      - scripts/device-pack-tool.swift
+      - scripts/publish-device-pack.sh
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write signing key
+        env:
+          PRIVATE_KEY_BASE64: ${{ secrets.DEVICE_PACK_PRIVATE_KEY_BASE64 }}
+        run: |
+          test -n "$PRIVATE_KEY_BASE64"
+          printf '%s' "$PRIVATE_KEY_BASE64" > "$RUNNER_TEMP/device-pack-private-key.txt"
+          chmod 600 "$RUNNER_TEMP/device-pack-private-key.txt"
+
+      - name: Compile signing tool
+        run: xcrun swiftc -O scripts/device-pack-tool.swift -o "$RUNNER_TEMP/device-pack-tool"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Verify application and protocol pack
+        run: ./scripts/verify.sh
+
+      - name: Sign and publish pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEVICE_PACK_PRIVATE_KEY_FILE: ${{ runner.temp }}/device-pack-private-key.txt
+        run: |
+          chmod +x scripts/publish-device-pack.sh
+          ./scripts/publish-device-pack.sh

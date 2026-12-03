@@ -1,0 +1,97 @@
+name: OneBattery
+options:
+  bundleIdPrefix: com.liu
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateInfoPlist: true
+  groupSortPosition: top
+configs:
+  Debug: debug
+  Release: release
+  LocalRelease: release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: "YES"
+  configs:
+    LocalRelease:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) LOCAL_BUILD"
+    Release:
+      ARCHS: "arm64 x86_64"
+      ONLY_ACTIVE_ARCH: "NO"
+targets:
+  OneBattery:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Shared
+      - path: Resources/compatibility.json
+        type: file
+      - path: Resources/device-pack.json
+        type: file
+      - path: Resources/LICENSE.txt
+        type: file
+      - path: Resources/fixtures
+        type: folder
+      - path: THIRD_PARTY_NOTICES.md
+        type: file
+      - path: LICENSE
+        type: file
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liu.onebattery
+        INFOPLIST_KEY_LSUIElement: "YES"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Local use only"
+        ENABLE_HARDENED_RUNTIME: "YES"
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: OneBattery.entitlements
+    dependencies:
+      - target: OneBatteryWidget
+  OneBatteryWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liu.onebattery.widget
+        CODE_SIGN_ENTITLEMENTS: OneBatteryWidgetDebug.entitlements
+        INFOPLIST_FILE: Widget/Info.plist
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: OneBatteryWidget.entitlements
+  OneBatteryTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: OneBattery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.liu.onebattery.tests
+schemes:
+  OneBattery:
+    build:
+      targets:
+        OneBattery: all
+        OneBatteryTests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: OneBatteryTests
+    archive:
+      config: Release
+  OneBatteryWidget:
+    build:
+      targets:
+        OneBatteryWidget: all

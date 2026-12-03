@@ -1,0 +1,164 @@
+import Foundation
+
+enum BuiltInProtocolDefinitions {
+    static let vgnF1 = ProtocolDeviceDefinition(
+        id: "vgn-f1-compx17",
+        adapter: .compx17,
+        name: "VGN F1",
+        kind: .mouse,
+        verificationLevel: .A,
+        match: ProtocolDeviceMatch(
+            vendorId: "3554",
+            productId: "F503",
+            usagePage: "FF05",
+            usage: nil,
+            inputBytes: 17,
+            outputBytes: 17,
+            productNameContains: "VGN"),
+        evidenceReference: "Resources/fixtures/vgn_f1.json; local hardware 2026-11-19",
+        unverified: ["充电边界的完整验证", "休眠与唤醒行为", "厂商软件共存"])
+
+    static let mchoseK99 = ProtocolDeviceDefinition(
+        id: "mchose-k99-v3-glw",
+        adapter: .mchoseGLW,
+        name: "MCHOSE K99 V3",
+        kind: .keyboard,
+        verificationLevel: .A,
+        match: ProtocolDeviceMatch(
+            vendorId: "3837",
+            productId: "3033",
+            usagePage: "0001",
+            usage: "0000",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: "K99"),
+        evidenceReference: "Resources/fixtures/k99_v3.json; local hardware 2026-11-19",
+        unverified: ["满电与充电映射", "睡眠响应", "厂商软件共存"])
+
+    static let aulaV9Pro = ProtocolDeviceDefinition(
+        id: "aula-v9pro-mouse",
+        adapter: .aulaMouse,
+        name: "AULA V9Pro+",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "320F",
+            productId: "22BA",
+            usagePage: "FF1C",
+            usage: "0092",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: "AULA-V9Pro+"),
+        evidenceReference: "MyFinder AULA protocol evidence and synthetic fixture",
+        unverified: ["目标实机读取", "休眠与唤醒", "厂商软件共存"])
+
+    static let g3mPro = ProtocolDeviceDefinition(
+        id: "hecate-g3m-pro",
+        adapter: .g3m,
+        name: "HECATE G3M PRO",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "320F",
+            productId: "706E",
+            usagePage: "FF1C",
+            usage: "0092",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: "G3M"),
+        evidenceReference: "MyFinder HECATE G3M protocol evidence",
+        unverified: ["目标实机读取", "充电状态", "休眠与唤醒"])
+
+    static let vgnDragonfly3 = ProtocolDeviceDefinition(
+        id: "vgn-dragonfly3-se",
+        adapter: .vgnDragonfly3,
+        name: "VGN Dragonfly3 SE",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "391D",
+            productId: "1A01",
+            usagePage: "FF01",
+            usage: "0010",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: nil),
+        evidenceReference: "VGN HUB-derived Dragonfly3 protocol notes",
+        unverified: ["目标实机读取", "充电状态", "冷启动"])
+
+    static let flydigiApex5 = ProtocolDeviceDefinition(
+        id: "flydigi-apex5",
+        adapter: .flydigi,
+        name: "Flydigi APEX5",
+        kind: .gamepad,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "37D7",
+            productId: "2501",
+            usagePage: "FFA0",
+            usage: "0001",
+            inputBytes: 32,
+            outputBytes: 32,
+            productNameContains: "APEX5"),
+        evidenceReference: "MyFinder Flydigi APEX5 protocol evidence",
+        unverified: ["目标实机读取", "充电状态", "厂商软件共存"])
+
+    static let deluxM900 = ProtocolDeviceDefinition(
+        id: "delux-gh8k-m900",
+        adapter: .delux17,
+        name: "DELUX GH8K / M900 Ultra",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "3554",
+            productId: "FB26",
+            usagePage: "FF02",
+            usage: "0002",
+            inputBytes: 17,
+            outputBytes: 17,
+            productNameContains: nil),
+        evidenceReference: "MyFinder DELUX GH8K/M900 protocol evidence",
+        unverified: ["目标实机读取", "充电字段含义", "冷启动"])
+
+    static let weikavNut75 = ProtocolDeviceDefinition(
+        id: "weikav-nut75",
+        adapter: .weikavNut75,
+        name: "WEIKAV NUT75",
+        kind: .keyboard,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "0C45",
+            productId: "FEF9",
+            usagePage: "FF60",
+            usage: "0061",
+            inputBytes: 64,
+            outputBytes: 64,
+            productNameContains: "NUT75 2.4G"),
+        evidenceReference: "MyFinder WEIKAV NUT75 protocol notes",
+        unverified: ["目标实机读取", "充电状态", "休眠响应"])
+
+    static let razerFeature = ProtocolDeviceDefinition(
+        id: "razer-feature-family",
+        adapter: .razerFeature,
+        name: "Razer device",
+        kind: .mouse,
+        verificationLevel: .C,
+        match: ProtocolDeviceMatch(
+            vendorId: "1532",
+            productId: "*",
+            featureBytes: 91),
+        evidenceReference: "BatteryHub Rust razer.rs and OpenRazer protocol facts",
+        unverified: ["具体型号覆盖", "目标实机读取", "Synapse 共存", "休眠响应"])
+
+    static let all = [
+        vgnF1,
+        mchoseK99,
+        aulaV9Pro,
+        g3mPro,
+        vgnDragonfly3,
+        flydigiApex5,
+        deluxM900,
+        weikavNut75,
+        razerFeature,
+    ]
+}

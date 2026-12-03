@@ -1,0 +1,203 @@
+# OneBattery
+
+OneBattery is a macOS 14+ menu bar app that displays battery levels for supported
+HID receivers and accessories exposed by the system Bluetooth battery API.
+
+OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
+`THIRD_PARTY_NOTICES.md`.
+
+## Current Device Support
+
+The runtime HID registry currently contains these explicit read-only profiles:
+
+- VGN F1 / `3554:F503`
+- MCHOSE K99 V3 / `3837:3033`
+- AULA V9Pro+ / `320F:22BA`
+- HECATE G3M PRO / `320F:706E`
+- VGN Dragonfly3 SE / `391D:1A01`
+- Flydigi APEX5 / `37D7:2501`
+- DELUX GH8K / M900 Ultra / `3554:FB26`
+- WEIKAV NUT75 / `0C45:FEF9`
+- Razer 91-byte Feature Report family / `1532:*`
+
+System Bluetooth accessories with a battery level are also supported through
+`pmset -g accps`. The larger `Resources/compatibility.json` file is a catalog and
+does not mean every listed reader is implemented in this native app.
+
+Runtime HID support is selected by `Resources/device-pack.json`. A protocol
+pack can only add entries for adapters compiled into the app; it cannot carry
+arbitrary commands or executable code.
+
+Each protocol implementation lives under `Sources/HID/Protocols/`. Drivers
+control their own query cooldown: MCHOSE GLW waits at least 10 minutes after a
+successful read, other drivers wait at least 60 seconds, and failed drivers
+back off for 60 seconds. CompX performs its read-only status query before the
+battery query and does not send a power request when the receiver reports that
+the device is not linked.
+
+HID collections are cached for 10 minutes and invalidated immediately on
+device add/remove or system wake. Device states distinguish live, stale,
+asleep, offline and unavailable data.
+
+The last successful reading per device is stored for up to seven days at
+`~/Library/Application Support/OneBattery/readings-cache.json`, so a sleeping
+device still shows its previous value and original measurement time after the
+app restarts.
+
+Raw history uses at most one sample per 10 minutes and is kept for seven days.
+Valid discharge sessions are summarized separately for up to 180 days. Once
+enough sessions exist, the card shows a weighted-median remaining-time estimate;
+short sessions, charging periods and invalid readings are excluded.
+
+Protocol pack schema 2 records each device's evidence reference and explicit
+unverified items. New remote models must start at verification level C, and a
+remote pack cannot promote an existing model's verification level. Matching can
+include interface number, location ID, exact product name and report lengths;
+two identical match rules are rejected as ambiguous.
+
+Razer support is ported from the protocol facts used by BatteryHub and
+OpenRazer. It remains unverified on macOS hardware and only performs the
+read-only Razer battery and charging queries.
+
+## Build And Test
+
+Requirements:
+
+- macOS 14 or newer
+- Xcode 16 or newer
+- XcodeGen
+
+```sh
+xcodegen generate
+xcodebuild \
+  -project OneBattery.xcodeproj \
+  -scheme OneBattery \
+  -configuration Debug \
+  -derivedDataPath build/DerivedData \
+  test
+```
+
+Useful diagnostic commands:
+
+```sh
+APP="build/DerivedData/Build/Products/Debug/OneBattery.app"
+"$APP/Contents/MacOS/OneBattery" --replay
+```
+
+The app also supports `--once`, `--widget-check`, `--catalog`, `--diag`,
+`--device-pack-status`, `--device-pack-update`, `--audio`, and `--update`.
+
+## Protocol Pack Updates
+
+Generate an Ed25519 key pair:
+
+```sh
+./scripts/device-pack-tool.sh generate-key build/device-pack-key
+```
+
+Configure the public key and HTTPS manifest URL:
+
+```sh
+defaults write com.liu.onebattery ob.devicePackFeedURL \
+  "https://example.com/onebattery/device-pack-manifest.json"
+defaults write com.liu.onebattery ob.devicePackPublicKey \
+  "BASE64_ED25519_PUBLIC_KEY"
+```
+
+Sign and publish a pack:
+
+```sh
+./scripts/device-pack-tool.sh sign \
+  build/device-pack-key/device-pack-private-key.txt \
+  Resources/device-pack.json \
+  "https://example.com/onebattery/device-pack.json" \
+  build/device-pack-manifest.json
+```
+
+The app verifies the manifest, SHA256 and Ed25519 signature before atomically
+installing the pack. A downloaded pack cannot add code, lower its version or
+enable an adapter that is not compiled into OneBattery.
+
+To publish automatically from this repository, add the Base64 value of
+`device-pack-private-key.txt` as the `DEVICE_PACK_PRIVATE_KEY_BASE64` Actions
+secret. The workflow `.github/workflows/publish-device-pack.yml` verifies the
+project and publishes a `device-pack` prerelease whenever the pack changes.
+Point the app at:
+
+```text
+https://github.com/OWNER/REPOSITORY/releases/download/device-pack/device-pack-manifest.json
+```
+
+Disable `后台自动读取` in Settings for manual-only device access. One initial
+read still runs at launch and on reconnect. Opening the menu panel only shows
+the cached reading; the Refresh button is the explicit HID query.
+
+The quiet-hours gate is enabled by default from 20:00 through 09:00. During
+that interval, launch, reconnect, panel-open, background timers and manual
+Refresh do not send battery queries. Cached readings remain visible.
+
+## Data And Privacy
+
+- Debug builds share widget snapshots through the current user's Application
+  Support directory.
+- Release builds use the `group.com.liu.onebattery` App Group.
+- Widget snapshots are written atomically.
+- Diagnostic exports redact Bluetooth addresses and other accessory identifiers.
+
+Diagnostic files still contain device model names and HID metadata. Review them
+before sharing outside this Mac.
+
+## Signing And Distribution
+
+Debug builds use ad-hoc signing so the project remains buildable without an Apple
+Developer account. The current installed app is not a notarized distribution
+build.
+
+Release signing requires:
+
+- a paid Apple Developer team with the App Groups capability
+- a Developer ID Application certificate
+- a `notarytool` keychain profile
+
+Run:
+
+```sh
+TEAM_ID="YOUR_TEAM_ID" \
+SIGNING_IDENTITY="Developer ID Application: Your Name (YOUR_TEAM_ID)" \
+NOTARY_PROFILE="onebattery-notary" \
+./scripts/package.sh
+```
+
+The script creates a universal Release archive, submits it for notarization,
+staples the ticket, and runs Gatekeeper verification.
+
+## Install Locally
+
+For this Mac, the optimized local build uses ad-hoc signing and the current
+user's Application Support directory for Widget data:
+
+```sh
+./scripts/install-local.sh
+```
+
+The script builds `LocalRelease`, verifies HID access and signatures, replaces
+`/Applications/OneBattery.app`, clears stale extended attributes, and registers
+the Widget again. It does not keep a backup of the previous installed app.
+
+Install a specific local build, including an older build for downgrade:
+
+```sh
+ONEBATTERY_SOURCE_APP="/path/to/OneBattery.app" ./scripts/install-local.sh
+```
+
+Uninstall while keeping settings, history and caches:
+
+```sh
+./scripts/uninstall-local.sh
+```
+
+Uninstall and delete all local OneBattery data:
+
+```sh
+./scripts/uninstall-local.sh --purge
+```
