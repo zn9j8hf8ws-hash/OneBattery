@@ -24,6 +24,18 @@ All notable changes to OneBattery are documented in this file.
 - Local installation now replaces the existing app bundle without keeping an
   old version.
 
+### Fixed (2026-12-12, build 5)
+
+- Fixed a crash that could appear after the app had been running for a while.
+  HID input-report callbacks were registered again on every refresh and never
+  unregistered, so a late report could be delivered to a callback whose buffer
+  had already been freed. Each device session is now opened once, the callback
+  is registered once per `IOHIDDevice` object, and replies are matched against
+  the active request using the report ID, a local request generation and the
+  report timestamp. Sessions are torn down cleanly when the device tree
+  changes or the app wakes, and a device that is re-enumerated gets a fresh
+  session instead of reusing the old one.
+
 ### Distribution
 
 - Universal macOS 14+ build for Apple silicon and Intel Macs.

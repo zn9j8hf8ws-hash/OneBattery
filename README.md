@@ -11,7 +11,7 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is OneBattery 1.2.0 (build 4). The universal app bundle
+The current release is OneBattery 1.2.0 (build 5). The universal app bundle
 contains both Apple silicon and Intel slices.
 
 The build is ad-hoc signed but not notarized by Apple. macOS may block the first
@@ -29,6 +29,10 @@ for a file obtained from an untrusted source.
 - Added additional VGN, AULA and CHERRY protocol coverage.
 - Refined the menu panel and Settings, removed the unused audio controls, and
   improved local installation so the existing app bundle is replaced.
+- Fixed a crash that could appear after the app had been running for a while:
+  each HID device session is now opened once, its input-report callback is
+  registered once per device object, and replies are matched against the
+  active request instead of any report that arrives.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 
