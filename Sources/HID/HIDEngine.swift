@@ -1,6 +1,76 @@
 import Foundation
 import IOKit.hid
 
+// 专用 HID 线程：设备打开、回调注册、收发都在这条线程自己的 RunLoop 上串行执行。
+// RunLoop 无事件时阻塞睡眠，不空转；回调与请求共用同一线程，等待槽无需加锁。
+final class HIDWorker {
+    static let shared = HIDWorker()
+
+    private final class Box {
+        var runLoop: CFRunLoop?
+        var source: CFRunLoopSource?
+    }
+
+    private let box: Box
+    private let thread: Thread
+
+    private init() {
+        let box = Box()
+        self.box = box
+        let ready = DispatchSemaphore(value: 0)
+        let thread = Thread { [box] in
+            let loop = CFRunLoopGetCurrent()
+            var context = CFRunLoopSourceContext()
+            let source = CFRunLoopSourceCreate(kCFAllocatorDefault, 0, &context)
+            if let source {
+                CFRunLoopAddSource(
+                    loop, source, CFRunLoopMode.defaultMode)
+            }
+            box.runLoop = loop
+            box.source = source
+            ready.signal()
+            CFRunLoopRun()
+        }
+        thread.name = "OneBattery.HID"
+        thread.qualityOfService = QualityOfService.userInitiated
+        self.thread = thread
+        thread.start()
+        ready.wait()
+    }
+
+    /// 在 HID 线程上同步执行；若已在 HID 线程则直接执行，避免自锁。
+    func sync<T>(_ block: @escaping () -> T) -> T {
+        if Thread.current === thread {
+            return block()
+        }
+        guard let runLoop = box.runLoop else {
+            return block()
+        }
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: T?
+        CFRunLoopPerformBlock(
+            runLoop, CFRunLoopMode.defaultMode.rawValue as CFString
+        ) {
+            result = block()
+            semaphore.signal()
+        }
+        CFRunLoopWakeUp(runLoop)
+        semaphore.wait()
+        return result!
+    }
+
+    /// 在 HID 线程上排队执行，不等待调用方。
+    func async(_ block: @escaping () -> Void) {
+        guard let runLoop = box.runLoop else { return }
+        CFRunLoopPerformBlock(
+            runLoop, CFRunLoopMode.defaultMode.rawValue as CFString
+        ) {
+            block()
+        }
+        CFRunLoopWakeUp(runLoop)
+    }
+}
+
 private let hidPresenceCallback: IOHIDDeviceCallback = {
     context, _, _, _ in
     guard let context else { return }
@@ -111,19 +181,41 @@ enum HIDDiscovery {
                                   stableKey: $0.stableKey) }
     }
 
-    // 读取全部已知设备电量
+    // 读取全部已知设备电量。设备会话常驻，不随每轮刷新重建。
     static func read() -> [DeviceReading] {
-        enumerate().flatMap { entry in
-            HIDProbe(device: entry.device, rule: entry.rule,
-                     stableKey: entry.stableKey,
-                     productName: entry.productName).runAll()
+        HIDWorker.shared.sync {
+            var readings = [DeviceReading]()
+            for entry in enumerate() {
+                let key = ObjectIdentifier(entry.device)
+                let probe: HIDProbe
+                if let existing = probes[key] {
+                    probe = existing
+                } else {
+                    probe = HIDProbe(
+                        device: entry.device, rule: entry.rule,
+                        stableKey: entry.stableKey,
+                        productName: entry.productName)
+                    probes[key] = probe
+                }
+                readings.append(contentsOf: probe.runAll())
+            }
+            return readings
         }
     }
 
     static func invalidateCache() {
-        cacheLock.lock()
-        cache = nil
-        cacheLock.unlock()
+        HIDWorker.shared.async {
+            let closing = probes
+            probes.removeAll()
+            for (_, probe) in closing {
+                probe.teardown()
+            }
+            // 退役会话与缓冲区保留到进程结束：注销之后仍可能有在途回调持有旧上下文指针。
+            retiredProbes.append(contentsOf: closing.values)
+            cacheLock.lock()
+            cache = nil
+            cacheLock.unlock()
+        }
     }
 
     private struct Entry {
@@ -137,6 +229,9 @@ enum HIDDiscovery {
 
     private static let cacheLock = NSLock()
     private static var cache: CachedEnumeration?
+    // 只在 HID 线程上访问，无需加锁。
+    private static var probes: [ObjectIdentifier: HIDProbe] = [:]
+    private static var retiredProbes: [HIDProbe] = []
     private static func enumerate() -> [Entry] {
         cacheLock.lock()
         defer { cacheLock.unlock() }
@@ -279,10 +374,23 @@ private final class HIDProbe {
     private let rule: HIDProtocol
     private let stableKey: String
     private let productName: String
-    private var inputBuffer = [UInt8](repeating: 0, count: 1024)
-    private var reply: [UInt8] = []
-    private var gotReply = false
-    private var expectedReportID: UInt32?
+    // 回调会长期持有这块地址并往里写数据，生命周期必须覆盖整个会话。
+    private static let inputBufferSize = 1024
+    private let inputBuffer = UnsafeMutablePointer<UInt8>.allocate(
+        capacity: HIDProbe.inputBufferSize)
+
+    // 以下状态只在 HID 线程上访问，天然串行。
+    private var prepared = false
+    private var closed = false
+    private var generation: UInt64 = 0
+    private var pending: PendingRequest?
+
+    private struct PendingRequest {
+        let generation: UInt64
+        let inputReportID: UInt32?
+        let sentAt: UInt64
+        var reply: [UInt8]?
+    }
 
     init(
         device: IOHIDDevice, rule: HIDProtocol,
@@ -292,6 +400,54 @@ private final class HIDProbe {
         self.rule = rule
         self.stableKey = stableKey
         self.productName = productName
+    }
+
+    deinit {
+        inputBuffer.deallocate()
+    }
+
+    // 打开连接、注册回调、挂到 HID 线程的 RunLoop，整个设备会话只做一次。
+    private func prepare() -> Bool {
+        if prepared { return !closed }
+        guard !closed else { return false }
+        let openResult = IOHIDDeviceOpen(
+            target, IOOptionBits(kIOHIDOptionsTypeNone))
+        guard openResult == kIOReturnSuccess else { return false }
+
+        let context = Unmanaged.passUnretained(self).toOpaque()
+        IOHIDDeviceRegisterInputReportWithTimeStampCallback(
+            target, inputBuffer, HIDProbe.inputBufferSize,
+            { ctxPtr, result, _, type, reportID, report, length, timeStamp in
+                guard let ctxPtr, result == kIOReturnSuccess,
+                      type == kIOHIDReportTypeInput else { return }
+                Unmanaged<HIDProbe>.fromOpaque(ctxPtr).takeUnretainedValue()
+                    .handleInput(
+                        reportID: reportID, report: report,
+                        length: length, timeStamp: timeStamp)
+            }, context)
+        IOHIDDeviceScheduleWithRunLoop(
+            target, CFRunLoopGetCurrent(),
+            CFRunLoopMode.defaultMode.rawValue as CFString)
+        prepared = true
+        return true
+    }
+
+    // 注销回调、解除挂载、关闭连接。缓冲区和对象不在此处释放：
+    // 注销返回时可能仍有在途回调持有旧上下文指针。
+    func teardown() {
+        guard prepared, !closed else {
+            closed = true
+            pending = nil
+            return
+        }
+        closed = true
+        pending = nil
+        IOHIDDeviceRegisterInputReportWithTimeStampCallback(
+            target, inputBuffer, HIDProbe.inputBufferSize, nil, nil)
+        IOHIDDeviceUnscheduleFromRunLoop(
+            target, CFRunLoopGetCurrent(),
+            CFRunLoopMode.defaultMode.rawValue as CFString)
+        IOHIDDeviceClose(target, IOOptionBits(kIOHIDOptionsTypeNone))
     }
 
     func runAll() -> [DeviceReading] {
@@ -306,8 +462,7 @@ private final class HIDProbe {
                 failureReason: .cooldown)]
         }
 
-        let openResult = IOHIDDeviceOpen(target, IOOptionBits(kIOHIDOptionsTypeNone))
-        if openResult != kIOReturnSuccess {
+        guard prepare() else {
             HIDQueryScheduler.shared.finish(stableKey, succeeded: false)
             return [DeviceReading(id: stableKey, name: rule.displayName,
                                  level: nil, charging: nil,
@@ -315,23 +470,6 @@ private final class HIDProbe {
                                  kind: rule.kind, transport: "2.4G/USB",
                                  source: .hid, state: .offline,
                                  failureReason: .interfaceBusy)]
-        }
-        defer { IOHIDDeviceClose(target, IOOptionBits(kIOHIDOptionsTypeNone)) }
-
-        let retained = Unmanaged.passRetained(self)
-        IOHIDDeviceRegisterInputReportCallback(
-            target, &inputBuffer, inputBuffer.count,
-            { ctxPtr, result, _, type, reportID, report, length in
-                guard let ctxPtr, result == kIOReturnSuccess,
-                      type == kIOHIDReportTypeInput else { return }
-                Unmanaged<HIDProbe>.fromOpaque(ctxPtr).takeUnretainedValue()
-                    .handleInput(reportID: reportID, report: report, length: length)
-            }, retained.toOpaque())
-        let runMode = CFRunLoopMode.defaultMode.rawValue as CFString
-        IOHIDDeviceScheduleWithRunLoop(target, CFRunLoopGetCurrent(), runMode)
-        defer {
-            IOHIDDeviceUnscheduleFromRunLoop(target, CFRunLoopGetCurrent(), runMode)
-            retained.release()
         }
 
         let io = HIDDeviceIO(
@@ -401,18 +539,18 @@ private final class HIDProbe {
         timeout seconds: Double,
         includeInputReportID: Bool
     ) -> [UInt8]? {
-        gotReply = false
-        reply = []
-        expectedReportID = UInt32(inputID)
+        guard prepared, !closed else { return nil }
+        // 先建立本轮等待状态，再发送，避免回复早于状态初始化。
+        let request = beginRequest(
+            inputReportID: inputID == 0 ? nil : UInt32(inputID))
+        defer { endRequest(request) }
         let result = IOHIDDeviceSetReport(
             target, kIOHIDReportTypeOutput, CFIndex(outputID),
             payload, payload.count)
         guard result == kIOReturnSuccess else { return nil }
-        let end = CFAbsoluteTimeGetCurrent() + seconds
-        while !gotReply && CFAbsoluteTimeGetCurrent() < end {
-            CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, true)
+        guard let reply = waitForReply(request, timeout: seconds) else {
+            return nil
         }
-        guard gotReply else { return nil }
         if includeInputReportID, inputID != 0 {
             return [inputID] + reply
         }
@@ -422,18 +560,51 @@ private final class HIDProbe {
     private func readInputFrame(
         reportID: UInt8, timeout seconds: Double
     ) -> [UInt8]? {
-        gotReply = false
-        reply = []
-        expectedReportID = reportID == 0 ? nil : UInt32(reportID)
-        let end = CFAbsoluteTimeGetCurrent() + seconds
-        while !gotReply && CFAbsoluteTimeGetCurrent() < end {
-            CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, true)
+        guard prepared, !closed else { return nil }
+        let request = beginRequest(
+            inputReportID: reportID == 0 ? nil : UInt32(reportID))
+        defer { endRequest(request) }
+        guard let reply = waitForReply(request, timeout: seconds) else {
+            return nil
         }
-        guard gotReply else { return nil }
         if reportID != 0 {
             return [reportID] + reply
         }
         return reply
+    }
+
+    private func beginRequest(inputReportID: UInt32?) -> PendingRequest {
+        generation &+= 1
+        let request = PendingRequest(
+            generation: generation,
+            inputReportID: inputReportID,
+            sentAt: mach_absolute_time(),
+            reply: nil)
+        pending = request
+        return request
+    }
+
+    // 原子关闭等待槽：只关闭属于本轮的槽，不误伤更新的请求。
+    private func endRequest(_ request: PendingRequest) {
+        if pending?.generation == request.generation {
+            pending = nil
+        }
+    }
+
+    private func waitForReply(
+        _ request: PendingRequest, timeout seconds: Double
+    ) -> [UInt8]? {
+        let end = CFAbsoluteTimeGetCurrent() + seconds
+        while CFAbsoluteTimeGetCurrent() < end {
+            guard pending?.generation == request.generation else {
+                return nil
+            }
+            if let reply = pending?.reply {
+                return reply
+            }
+            CFRunLoopRunInMode(CFRunLoopMode.defaultMode, 0.05, true)
+        }
+        return nil
     }
 
     private func setFeature(_ payload: [UInt8], reportID: UInt8) -> Bool {
@@ -453,11 +624,21 @@ private final class HIDProbe {
         return Array(buffer.prefix(Int(reportLength)))
     }
 
-    private func handleInput(reportID: UInt32, report: UnsafeMutablePointer<UInt8>,
-                             length: CFIndex) {
-        guard length > 0 else { return }
-        if let expectedReportID, reportID != expectedReportID { return }
-        reply = Array(UnsafeBufferPointer(start: report, count: Int(length)))
-        gotReply = true
+    private func handleInput(
+        reportID: UInt32,
+        report: UnsafeMutablePointer<UInt8>,
+        length: CFIndex,
+        timeStamp: UInt64
+    ) {
+        guard length > 0, let request = pending, request.reply == nil else {
+            return
+        }
+        if let expected = request.inputReportID, reportID != expected {
+            return
+        }
+        // 时间戳早于本轮请求发送时刻的报告属于上一轮，丢弃。
+        if timeStamp != 0, timeStamp < request.sentAt { return }
+        pending?.reply = Array(
+            UnsafeBufferPointer(start: report, count: Int(length)))
     }
 }
