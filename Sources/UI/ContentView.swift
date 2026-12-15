@@ -275,7 +275,7 @@ struct DeviceCard: View {
             RoundedRectangle(cornerRadius: 10)
                 .fill(Color(NSColor.controlBackgroundColor).opacity(0.55))
         )
-        .opacity(reading.state == .live ? 1 : 0.65)
+        .opacity(reading.state.cardOpacity)
     }
 }
 

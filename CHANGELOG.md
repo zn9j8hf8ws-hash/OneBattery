@@ -36,6 +36,12 @@ All notable changes to OneBattery are documented in this file.
   changes or the app wakes, and a device that is re-enumerated gets a fresh
   session instead of reusing the old one.
 
+### Changed (2026-12-15, build 6)
+
+- Device cards no longer dim while a device is in its query cooldown. A
+  cooldown reading is still a valid measurement, so it is now shown at full
+  opacity and only the offline and asleep states are dimmed.
+
 ### Distribution
 
 - Universal macOS 14+ build for Apple silicon and Intel Macs.

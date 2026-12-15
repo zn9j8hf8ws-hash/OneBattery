@@ -11,7 +11,7 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is OneBattery 1.2.0 (build 5). The universal app bundle
+The current release is OneBattery 1.2.0 (build 6). The universal app bundle
 contains both Apple silicon and Intel slices.
 
 The build is ad-hoc signed but not notarized by Apple. macOS may block the first
@@ -33,6 +33,8 @@ for a file obtained from an untrusted source.
   each HID device session is now opened once, its input-report callback is
   registered once per device object, and replies are matched against the
   active request instead of any report that arrives.
+- Device cards no longer dim during a query cooldown, so a valid recent
+  reading stays at full opacity and only offline or asleep devices are dimmed.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 

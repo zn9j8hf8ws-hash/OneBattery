@@ -53,7 +53,7 @@ struct RingCard: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(cardFill))
-        .opacity(reading.state == .live ? 1 : 0.65)
+        .opacity(reading.state.cardOpacity)
     }
 
     private var secondaryText: String {
@@ -107,7 +107,7 @@ struct BarCard: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(cardFill))
-        .opacity(reading.state == .live ? 1 : 0.65)
+        .opacity(reading.state.cardOpacity)
     }
 }
 
@@ -143,7 +143,7 @@ struct GridCard: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 10).fill(cardFill))
-        .opacity(reading.state == .live ? 1 : 0.65)
+        .opacity(reading.state.cardOpacity)
     }
 }
 
@@ -151,6 +151,19 @@ struct GridCard: View {
 
 private var cardFill: Color {
     Color(NSColor.controlBackgroundColor).opacity(0.55)
+}
+
+// MARK: - 卡片明暗规则
+
+extension DeviceState {
+    /// 只有真正没连上（离线 / 休眠）才压暗。
+    /// 冷却中的 stale 拿到的仍是有效读数，按正常亮度显示。
+    var cardOpacity: Double {
+        switch self {
+        case .offline, .asleep: return 0.65
+        default: return 1
+        }
+    }
 }
 
 extension View {
