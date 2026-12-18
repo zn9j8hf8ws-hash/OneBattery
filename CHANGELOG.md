@@ -42,6 +42,35 @@ All notable changes to OneBattery are documented in this file.
   cooldown reading is still a valid measurement, so it is now shown at full
   opacity and only the offline and asleep states are dimmed.
 
+### Changed (2026-12-18, build 7) — 剩余电量预测的更加精准
+
+- Discharge sessions now keep a per-percentage trajectory (level + time), so
+  the remaining-time estimate can measure each 20% band separately (0-19, 20-39,
+  40-59, 60-79, 80-100) instead of assuming one constant rate for the whole
+  discharge. Remaining time is summed band by band from the current level down.
+- Band rates use shrinkage estimation: a band with few observations is pulled
+  toward the device's overall rate, and gains its own voice as the effective
+  sample weight grows (prior strength = 20 percentage points).
+- Session weights now include a recency factor with a 90-day half-life, so a
+  changed battery or usage pattern shows up sooner; older sessions still count
+  but with less influence.
+- Data quality checks: charging readings are excluded from discharge statistics,
+  duplicate timestamps are ignored, and a single-step drop of more than 10
+  percentage points within one hour is treated as an anomaly and left out of
+  rate calculations. Raw records are kept.
+- Prediction ledger (`prediction-ledger.json`): when a device drops into a
+  lower band, the app records a prediction of how long it takes to drop the
+  next 20%; once the device actually reaches that level the error is recorded
+  per band, and a prediction interrupted by charging is marked censored.
+- New `--backtest` command replays saved history without looking ahead and
+  compares the old whole-session rate against the new band + recency model.
+- The estimate also carries internal optimistic/pessimistic bounds derived from
+  the spread of past sessions. Neither the bounds nor a confidence label are
+  shown on the main panel.
+- Existing sessions without a trajectory remain readable and keep working
+  through the overall-rate fallback; band data accumulates from new discharge
+  cycles onward.
+
 ### Distribution
 
 - Universal macOS 14+ build for Apple silicon and Intel Macs.

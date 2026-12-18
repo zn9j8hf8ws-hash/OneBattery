@@ -11,7 +11,7 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is OneBattery 1.2.0 (build 6). The universal app bundle
+The current release is OneBattery 1.2.0 (build 7). The universal app bundle
 contains both Apple silicon and Intel slices.
 
 The build is ad-hoc signed but not notarized by Apple. macOS may block the first
@@ -35,6 +35,11 @@ for a file obtained from an untrusted source.
   active request instead of any report that arrives.
 - Device cards no longer dim during a query cooldown, so a valid recent
   reading stays at full opacity and only offline or asleep devices are dimmed.
+- Remaining-time prediction is more accurate (build 7): discharge trajectories
+  are split into five 20% bands with shrinkage toward the overall rate, recent
+  sessions carry more weight (90-day half-life), anomalous drops are excluded,
+  and a prediction ledger checks past forecasts against what actually happened.
+  A new `--backtest` command replays saved history to compare models.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release history.
 

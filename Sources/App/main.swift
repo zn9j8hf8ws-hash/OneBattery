@@ -15,6 +15,35 @@ if args.count > 1 && args[1] == "--once" {
     exit(0)
 }
 
+if args.count > 1 && args[1] == "--backtest" {
+    let sessions = BatterySessionStore.savedSessions()
+    let withTrajectory = sessions.filter { !($0.points ?? []).isEmpty }.count
+    print("历史放电会话：\(sessions.count) 轮（带轨迹 \(withTrajectory) 轮）")
+    for item in BatteryBacktest.evaluate(sessions: sessions) {
+        if let absMean = item.meanAbsolutePercentError,
+           let bias = item.meanSignedPercentError {
+            print(String(
+                format: "%@：检验 %d 个，平均绝对误差 %.1f%%，平均偏差 %+.1f%%",
+                item.algorithm, item.samples, absMean, bias))
+        } else {
+            print("\(item.algorithm)：暂无足够样本")
+        }
+    }
+    let summary = PredictionLedger.summary()
+    if summary.isEmpty {
+        print("预测记录：暂无已结算记录")
+    }
+    for item in summary {
+        let low = item.band * BatteryEstimatePolicy.bandWidth
+        let high = min(100, low + BatteryEstimatePolicy.bandWidth)
+        let errorText = item.meanErrorPercent.map {
+            String(format: "%+.1f%%", $0)
+        } ?? "--"
+        print("区间 \(low)-\(high)%：已结算 \(item.scoredCount) 条，平均偏差 \(errorText)，待验证 \(item.pendingCount) 条")
+    }
+    exit(0)
+}
+
 if args.count > 1 && args[1] == "--nsstatus" {
     let sem = DispatchSemaphore(value: 0)
     UNUserNotificationCenter.current().getNotificationSettings { s in
