@@ -196,6 +196,7 @@ struct SettingsView: View {
     @State private var packResult: String?
     @State private var checkingPack = false
     @State private var showClearConfirmation = false
+    @ObservedObject private var updater = AppUpdateManager.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -205,15 +206,27 @@ struct SettingsView: View {
             }
             Divider()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    generalSection
-                    batterySection
-                    notificationSection
-                    maintenanceSection
-                    aboutSection
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        generalSection
+                        batterySection
+                        notificationSection
+                        maintenanceSection
+                        aboutSection
+                    }
+                    .padding(16)
                 }
-                .padding(16)
+                .onReceive(updater.$aboutRequestToken.dropFirst()) { _ in
+                    _ = updater.consumePendingAboutScroll()
+                    scrollToUpdateCard(proxy)
+                }
+                .onAppear {
+                    guard updater.consumePendingAboutScroll() else { return }
+                    DispatchQueue.main.async {
+                        scrollToUpdateCard(proxy)
+                    }
+                }
             }
         }
         .frame(width: 330, height: 620)
@@ -465,6 +478,247 @@ struct SettingsView: View {
             Text("构建 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-")")
                 .font(.system(size: 9))
                 .foregroundStyle(.tertiary)
+            Divider()
+            softwareUpdateContent
+                .id("obUpdateCard")
+        }
+    }
+
+    private func scrollToUpdateCard(_ proxy: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            proxy.scrollTo("obUpdateCard", anchor: .top)
+        }
+    }
+
+    // MARK: - 软件更新
+
+    private var softwareUpdateContent: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("软件更新")
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Text("当前版本 V\(updater.currentVersion)")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.green)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Color.green.opacity(0.12), in: Capsule())
+            }
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("检查更新")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text("检查 GitHub 是否有新版本")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    updater.checkManually()
+                } label: {
+                    if updater.phase == .checking {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text("检查更新")
+                    }
+                }
+                .controlSize(.small)
+                .disabled(updater.isBusy || updater.isReadyToInstall)
+            }
+            HStack {
+                Text(lastCheckLabel)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text(connectionLabel)
+                    .font(.system(size: 10))
+                    .foregroundStyle(connectionColor)
+            }
+            updateResultCard
+        }
+    }
+
+    private var lastCheckLabel: String {
+        if let date = updater.lastCheckDateText {
+            return "上次检查：\(date)"
+        }
+        return "尚未检查"
+    }
+
+    private var connectionLabel: String {
+        if updater.phase == .checking { return "检查中" }
+        switch updater.lastCheckSucceeded {
+        case .some(true): return "已连接"
+        case .some(false): return "连接失败"
+        case .none: return "未检查"
+        }
+    }
+
+    private var connectionColor: Color {
+        switch updater.lastCheckSucceeded {
+        case .some(true): return .green
+        case .some(false): return .red
+        case .none: return .gray
+        }
+    }
+
+    private func updateBadge(_ title: String, color: Color) -> some View {
+        Text(title)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(color)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.12), in: Capsule())
+    }
+
+    private func updateCardContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content()
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            Color(nsColor: .controlBackgroundColor).opacity(0.6),
+            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+        )
+    }
+
+    @ViewBuilder
+    private var updateResultCard: some View {
+        switch updater.phase {
+        case .idle:
+            EmptyView()
+        case .checking:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("正在检查 GitHub 更新…")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+        case .upToDate:
+            updateCardContainer {
+                updateBadge("没有更新", color: .green)
+                Text("当前已是最新版")
+                    .font(.system(size: 13, weight: .semibold))
+                Text("当前版本 V\(updater.currentVersion)，暂时不需要更新。")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+        case .available(let release):
+            updateCardContainer {
+                updateBadge("发现新版本", color: .blue)
+                Text("发现 V\(release.displayVersion)")
+                    .font(.system(size: 13, weight: .semibold))
+                let notes = AppUpdateManager.plainReleaseNotes(release.notes)
+                if notes.isEmpty {
+                    Text("发现新版本，可下载并更新。")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(notes)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(8)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if release.downloadURL == nil {
+                    Button {
+                        updater.openReleasePage()
+                    } label: {
+                        Text("打开发布页").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                } else {
+                    Button {
+                        updater.downloadUpdate()
+                    } label: {
+                        Text("立即下载更新").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                }
+            }
+        case .downloading(let release, let progress):
+            updateCardContainer {
+                updateBadge("正在下载", color: .accentColor)
+                Text("正在下载更新 V\(release.displayVersion)")
+                    .font(.system(size: 12, weight: .semibold))
+                let clamped = min(max(progress, 0), 1)
+                ProgressView(value: clamped)
+                    .progressViewStyle(.linear)
+                HStack {
+                    Text("\(Int(clamped * 100))%")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    Spacer()
+                    Text(updater.downloadSizeText)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        case .preparing:
+            updateCardContainer {
+                updateBadge("下载完成", color: .green)
+                Text("正在准备更新…")
+                    .font(.system(size: 12, weight: .semibold))
+                HStack {
+                    Text("100%")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    Spacer()
+                    Text("正在校验并解压安装包…")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        case .ready(let release):
+            updateCardContainer {
+                updateBadge("下载完成", color: .green)
+                Text("可以更新到 V\(release.displayVersion)")
+                    .font(.system(size: 12, weight: .semibold))
+                HStack {
+                    Text("100%")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    Spacer()
+                    Text(updater.downloadSizeText)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    updater.installAndRestart()
+                } label: {
+                    Text("更新并重启").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.regular)
+            }
+        case .installing:
+            updateCardContainer {
+                updateBadge("正在更新", color: .accentColor)
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("正在安装更新并重启…")
+                        .font(.system(size: 11, weight: .medium))
+                }
+            }
+        case .failed(let message):
+            updateCardContainer {
+                updateBadge("更新失败", color: .red)
+                Text(message)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    if updater.latestRelease?.downloadURL != nil {
+                        Button("重新下载") { updater.downloadUpdate() }
+                    }
+                    Button("选择已安装包…") { updater.chooseLocalUpdateArchive() }
+                    Spacer()
+                    Button("发布页") { updater.openReleasePage() }
+                        .buttonStyle(.link)
+                }
+                .controlSize(.small)
+            }
         }
     }
 

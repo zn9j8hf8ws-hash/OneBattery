@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import Combine
 
 struct ContentView: View {
     @ObservedObject var store: DeviceStore
@@ -27,6 +28,10 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(
             for: NSPopover.didCloseNotification)) { _ in
             showSettings = false
+            showHistory = false
+        }
+        .onReceive(AppUpdateManager.shared.$aboutRequestToken.dropFirst()) { _ in
+            showSettings = true
             showHistory = false
         }
     }

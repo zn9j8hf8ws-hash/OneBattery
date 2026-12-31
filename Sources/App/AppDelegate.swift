@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var store = DeviceStore(settings: settings)
     private var readingsCancellable: AnyCancellable?
     private var menuBarSettingsCancellable: AnyCancellable?
+    private var aboutRequestCancellable: AnyCancellable?
     private var currentLevel: Int?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -19,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateStatusIcon(level: nil)
         button.target = self
         button.action = #selector(togglePopover)
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(
@@ -38,6 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.updateStatusIcon(level: self.currentLevel)
                 }
             }
+
+        aboutRequestCancellable = AppUpdateManager.shared.$aboutRequestToken
+            .dropFirst()
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.showPopover() }
+            }
+        AppUpdateManager.shared.startAutomaticChecks()
 
         // 系统唤醒后补读，避免休眠期间显示陈旧数据
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -81,13 +90,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func togglePopover() {
-        guard let button = statusItem.button else { return }
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            showStatusMenu()
+            return
+        }
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            showPopover()
+        }
+    }
+
+    private func showPopover() {
+        guard let button = statusItem.button else { return }
+        if !popover.isShown {
             store.preparePanel()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }
+    }
+
+    private func showStatusMenu() {
+        guard let button = statusItem.button else { return }
+        let menu = NSMenu()
+        let updateItem = NSMenuItem(
+            title: "检查更新…", action: #selector(checkForUpdatesFromMenu), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+        menu.addItem(.separator())
+        let quitItem = NSMenuItem(
+            title: "退出 OneBattery", action: #selector(quitFromMenu), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+    }
+
+    @objc private func checkForUpdatesFromMenu() {
+        AppUpdateManager.shared.openAboutAndCheck()
+    }
+
+    @objc private func quitFromMenu() {
+        NSApp.terminate(nil)
     }
 }

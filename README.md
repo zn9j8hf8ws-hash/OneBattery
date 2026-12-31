@@ -11,13 +11,34 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is OneBattery 1.2.0 (build 7). The universal app bundle
+The current release is OneBattery 2.0.0. The universal app bundle
 contains both Apple silicon and Intel slices.
 
-The build is ad-hoc signed but not notarized by Apple. macOS may block the first
-launch. If that happens, verify the download checksum, then allow the app from
+The build is signed with an Apple Development certificate with hardened runtime
+but is not notarized by Apple. macOS may block the first launch on another Mac.
+If that happens, verify the download checksum, then allow the app from
 System Settings > Privacy & Security > Open Anyway. Do not bypass the warning
 for a file obtained from an untrusted source.
+
+## What's New In 2.0.0
+
+- In-app software updates. Open 设置 → 关于 → 软件更新 or right-click the menu
+  bar icon and choose 检查更新… to check the latest GitHub Release. The app also
+  checks automatically at most once every 7 days and alerts once per new version.
+- Download shows real progress, then verifies the SHA-256 checksum from the
+  release's `.sha256` asset (or GitHub asset digest), unpacks the zip with
+  `ditto`, and checks the bundle identifier (`com.liu.onebattery`), version and
+  `codesign --verify --deep --strict` before offering 更新并重启.
+- Installing hands off to an independent shell script: it waits for the app to
+  quit, backs up the current app bundle, moves the staged app into place,
+  re-registers Launch Services and the widget extension, relaunches, and
+  restores the previous app if the new one fails to start. If the automatic
+  download is unavailable, 选择已安装包… lets you pick a downloaded zip.
+- Failed checks and downloads show a clear reason; connectivity failures use
+  the fixed message 请检查联网状态环境，目前网络不支持GitHub连接.
+- The menu bar icon now has a right-click menu with 检查更新… and 退出 OneBattery.
+- The app is signed with a fixed Apple Development certificate (hardened
+  runtime) instead of ad-hoc signing; version numbering moves to 2.0.0.
 
 ## What's New In 1.2.0
 

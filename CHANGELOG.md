@@ -2,6 +2,40 @@
 
 All notable changes to OneBattery are documented in this file.
 
+## [2.0.0] - 2026-12-31
+
+### Added
+
+- In-app software update checker (`AppUpdateManager`). It checks
+  `releases/latest` on GitHub, compares versions (including old
+  `1.2.0-buildN` tags), picks the `OneBattery-<version>-macOS-universal.zip`
+  asset and its `.sha256` companion, and shows the release notes.
+- Settings → 关于 → 软件更新 card: current version badge, manual check button,
+  last check date, connection status, update state card with real download
+  progress (percentage and MB), 更新并重启, retry / choose local zip / open
+  release page on failure.
+- Status bar icon right-click menu with 检查更新… (opens the About update card
+  and checks immediately) and 退出 OneBattery.
+- Automatic check on launch, throttled to once every 7 days, with a one-time
+  alert per new version offering 查看更新 / 稍后.
+- Update verification chain: optional asset digest or downloaded `.sha256`
+  checksum, bundle identifier `com.liu.onebattery`, version/build match, and
+  `codesign --verify --deep --strict` before enabling installation.
+- Independent installer script that waits for exit, backs up the current
+  bundle, replaces it, clears quarantine, refreshes Launch Services and the
+  widget extension, relaunches, and rolls back to the previous app if the new
+  app does not start within 3 seconds.
+- Offline/connectivity failures show the fixed message
+  “请检查联网状态环境，目前网络不支持GitHub连接”.
+
+### Changed
+
+- Build scripts (`scripts/install-local.sh`,
+  `scripts/package-github-release.sh`) now resolve an Apple Development signing
+  identity (overridable via `ONEBATTERY_SIGNING_IDENTITY` /
+  `ONEBATTERY_TEAM_ID`) and verify the produced app is not ad-hoc signed.
+- Version is now 2.0.0 (CFBundleShortVersionString and CFBundleVersion).
+
 ## [1.2.0] - 2026-12-03
 
 ### Added
