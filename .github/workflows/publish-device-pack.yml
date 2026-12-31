@@ -38,4 +38,4 @@ jobs:
           DEVICE_PACK_PATH: ${{ github.workspace }}/build/device-pack-sync/device-pack.json
         run: |
           chmod +x scripts/publish-device-pack.sh
-          ./scripts/publish-device-pack.sh
+          bash scripts/publish-device-pack.sh
