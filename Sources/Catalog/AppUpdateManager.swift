@@ -199,6 +199,7 @@ final class AppUpdateManager: NSObject, ObservableObject {
     private var stagedAppURL: URL?
     private var readySessionDir: URL?
     private var pendingAboutScroll = false
+    private var pendingShowAboutPage = false
 
     override init() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
@@ -248,6 +249,12 @@ final class AppUpdateManager: NSObject, ObservableObject {
         return value
     }
 
+    func consumePendingShowAboutPage() -> Bool {
+        let value = pendingShowAboutPage
+        pendingShowAboutPage = false
+        return value
+    }
+
     func startAutomaticChecks() {
         guard !started else { return }
         started = true
@@ -271,6 +278,7 @@ final class AppUpdateManager: NSObject, ObservableObject {
 
     /// 打开主面板到「设置 → 关于 → 软件更新」卡片。
     func openAboutPage() {
+        pendingShowAboutPage = true
         pendingAboutScroll = true
         aboutRequestToken += 1
     }

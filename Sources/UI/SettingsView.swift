@@ -196,6 +196,7 @@ struct SettingsView: View {
     @State private var packResult: String?
     @State private var checkingPack = false
     @State private var showClearConfirmation = false
+    @State private var revealUpdateCard = false
     @ObservedObject private var updater = AppUpdateManager.shared
 
     var body: some View {
@@ -219,12 +220,24 @@ struct SettingsView: View {
                 }
                 .onReceive(updater.$aboutRequestToken.dropFirst()) { _ in
                     _ = updater.consumePendingAboutScroll()
+                    revealUpdateCard = true
                     scrollToUpdateCard(proxy)
                 }
                 .onAppear {
                     guard updater.consumePendingAboutScroll() else { return }
+                    revealUpdateCard = true
                     DispatchQueue.main.async {
                         scrollToUpdateCard(proxy)
+                    }
+                }
+                .onChange(of: updater.phase) { _, phase in
+                    guard revealUpdateCard else { return }
+                    switch phase {
+                    case .available, .upToDate, .failed:
+                        scrollToUpdateCard(proxy)
+                        revealUpdateCard = false
+                    default:
+                        break
                     }
                 }
             }
@@ -486,7 +499,7 @@ struct SettingsView: View {
 
     private func scrollToUpdateCard(_ proxy: ScrollViewProxy) {
         withAnimation(.easeInOut(duration: 0.2)) {
-            proxy.scrollTo("obUpdateCard", anchor: .top)
+            proxy.scrollTo("obUpdateCard", anchor: .bottom)
         }
     }
 

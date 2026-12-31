@@ -30,7 +30,14 @@ struct ContentView: View {
             showSettings = false
             showHistory = false
         }
+        .onAppear {
+            if AppUpdateManager.shared.consumePendingShowAboutPage() {
+                showSettings = true
+                showHistory = false
+            }
+        }
         .onReceive(AppUpdateManager.shared.$aboutRequestToken.dropFirst()) { _ in
+            _ = AppUpdateManager.shared.consumePendingShowAboutPage()
             showSettings = true
             showHistory = false
         }
