@@ -35,6 +35,7 @@ enum HIDRuleRegistry {
         state.source = source
         state.loaded = true
         state.lock.unlock()
+        DeclarativeFamilyRegistry.shared.reload(pack: pack)
     }
 
     static func rules(_ context: HIDMatchContext) -> [HIDProtocol] {

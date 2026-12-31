@@ -154,6 +154,62 @@ final class OneBatteryTests: XCTestCase {
         HIDRuleRegistry.install(pack: original, source: originalSource)
     }
 
+    func testRemotePackCarriesDeclarativeFamilies() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources/declarative-families/aula_keyboard_ff60.json")
+        let raw = try DeclarativeFamilyValidator.decode(
+            data: Data(contentsOf: url))
+        let pack = ProtocolPack(
+            schema: 3, version: 3, generatedFrom: "test",
+            devices: [BuiltInProtocolDefinitions.vgnF1], disabled: [],
+            families: [raw])
+
+        try ProtocolPackValidation.validate(pack)
+        XCTAssertEqual(pack.families?.count, 1)
+        XCTAssertEqual(
+            try DeclarativeFamilyValidator.inspect(raw).id,
+            "aula_keyboard_ff60")
+    }
+
+    func testRemotePackRejectsPromotedDeclarativeFamily() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources/declarative-families/aula_keyboard_ff60.json")
+        var object = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: url)) as! [String: Any]
+        object["verificationLevel"] = "A"
+        let data = try JSONSerialization.data(withJSONObject: object)
+        let raw = try DeclarativeFamilyValidator.decode(data: data)
+        let pack = ProtocolPack(
+            schema: 3, version: 3, generatedFrom: "test",
+            devices: [BuiltInProtocolDefinitions.vgnF1], disabled: [],
+            families: [raw])
+
+        XCTAssertThrowsError(try ProtocolPackValidation.validate(pack))
+    }
+
+    func testInstallingPackWithFamiliesReloadsDeclarativeRegistry() throws {
+        let original = HIDRuleRegistry.currentPack
+        let source = HIDRuleRegistry.currentSource
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Resources/declarative-families/aula_keyboard_ff60.json")
+        let raw = try DeclarativeFamilyValidator.decode(
+            data: Data(contentsOf: url))
+        let pack = ProtocolPack(
+            schema: 3, version: 3, generatedFrom: "test",
+            devices: [BuiltInProtocolDefinitions.vgnF1], disabled: [],
+            families: [raw])
+
+        HIDRuleRegistry.install(pack: pack, source: "测试")
+        XCTAssertEqual(DeclarativeFamilyRegistry.shared.familyCount, 1)
+        HIDRuleRegistry.install(pack: original, source: source)
+    }
+
     func testEd25519ProtocolPackSignature() throws {
         let key = Curve25519.Signing.PrivateKey()
         let data = Data("device-pack".utf8)

@@ -118,9 +118,25 @@ if args.count > 1 && args[1] == "--device-pack-status" {
     print("来源:", HIDRuleRegistry.currentSource)
     print("内置设备数:", pack.devices.count)
     print("声明式协议设备记录数:", DeclarativeFamilyRegistry.shared.deviceCount)
+    print("声明式协议家族数:", DeclarativeFamilyRegistry.shared.familyCount)
     print("当前协议设备记录总数:", HIDRuleRegistry.availableDeviceCount)
     print("禁用数:", pack.disabled.count)
     exit(0)
+}
+
+if args.count > 2 && args[1] == "--device-pack-validate" {
+    let url = URL(fileURLWithPath: args[2])
+    do {
+        let data = try Data(contentsOf: url)
+        let pack = try JSONDecoder().decode(ProtocolPack.self, from: data)
+        try ProtocolPackValidation.validate(pack)
+        let familyRecords = (pack.families ?? []).reduce(0) { $0 + ($1.devices?.count ?? 0) }
+        print("协议包校验通过: v\(pack.version), 设备 \(pack.devices.count), 家族 \(pack.families?.count ?? 0), 家族设备记录 \(familyRecords)")
+        exit(0)
+    } catch {
+        print("协议包校验失败:", error.localizedDescription)
+        exit(1)
+    }
 }
 
 if args.count > 1 && args[1] == "--device-pack-update" {

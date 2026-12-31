@@ -2,6 +2,19 @@
 
 All notable changes to OneBattery are documented in this file.
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- Device protocol library online updates. Settings → 数据与维护 → 设备协议库 now
+  has an enabled 检查更新 button with a live progress bar and stage text.
+- Remote protocol packs (schema 3) can carry validated declarative protocol
+  families in addition to native device entries. Installed families are
+  reloaded immediately, while invalid, conflicting, or non-C-level remote data
+  is rejected and the previous protocol library stays active.
+- Monthly GitHub Actions workflow publishes a signed `device-pack` prerelease
+  with protocol data updated each month.
+
 ## [2.0.0] - 2026-12-31
 
 ### Added

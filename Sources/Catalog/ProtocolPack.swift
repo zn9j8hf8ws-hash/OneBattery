@@ -199,12 +199,13 @@ struct ProtocolDeviceDefinition: Codable, Identifiable, Sendable {
     }
 }
 
-struct ProtocolPack: Codable, Sendable {
+struct ProtocolPack: Decodable, Sendable {
     let schema: Int
     let version: Int
     let generatedFrom: String
     let devices: [ProtocolDeviceDefinition]
     let disabled: [String]
+    var families: [RawFamily]? = nil
 }
 
 enum ProtocolPackError: LocalizedError {
@@ -219,8 +220,11 @@ enum ProtocolPackError: LocalizedError {
 
 enum ProtocolPackValidation {
     static func validate(_ pack: ProtocolPack) throws {
-        guard pack.schema == 2 else {
+        guard pack.schema == 2 || pack.schema == 3 else {
             throw ProtocolPackError.invalid("不支持的协议包 schema")
+        }
+        guard pack.schema == 3 || pack.families == nil else {
+            throw ProtocolPackError.invalid("协议包 schema 与声明式协议不匹配")
         }
         guard (1...2_000).contains(pack.devices.count) else {
             throw ProtocolPackError.invalid("协议包设备数量异常")
@@ -290,6 +294,26 @@ enum ProtocolPackValidation {
         }
         guard pack.disabled.allSatisfy({ !$0.isEmpty && $0.count <= 80 }) else {
             throw ProtocolPackError.invalid("禁用设备 ID 格式错误")
+        }
+        if let families = pack.families {
+            guard pack.schema == 3, !families.isEmpty, families.count <= 200 else {
+                throw ProtocolPackError.invalid("协议包声明式家族数量异常")
+            }
+            var familyIDs = Set<String>()
+            for family in families {
+                let summary = try DeclarativeFamilyValidator.inspect(family)
+                guard summary.verificationLevel == .C else {
+                    throw ProtocolPackError.invalid("在线协议只能以 C 级接入")
+                }
+                guard familyIDs.insert(summary.id).inserted else {
+                    throw ProtocolPackError.invalid("协议包包含重复的声明式家族 ID")
+                }
+                for fingerprint in summary.fingerprints {
+                    guard matches.insert(fingerprint).inserted else {
+                        throw ProtocolPackError.invalid("协议包包含相同匹配条件")
+                    }
+                }
+            }
         }
     }
 

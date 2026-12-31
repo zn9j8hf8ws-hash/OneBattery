@@ -11,7 +11,7 @@ OneBattery is licensed under `AGPL-3.0-only`. See `LICENSE` and
 Download the latest universal macOS build from
 [GitHub Releases](https://github.com/zn9j8hf8ws-hash/OneBattery/releases/latest).
 
-The current release is OneBattery 2.0.0. The universal app bundle
+The current release is OneBattery 2.1.0. The universal app bundle
 contains both Apple silicon and Intel slices.
 
 The build is signed with an Apple Development certificate with hardened runtime
@@ -19,6 +19,13 @@ but is not notarized by Apple. macOS may block the first launch on another Mac.
 If that happens, verify the download checksum, then allow the app from
 System Settings > Privacy & Security > Open Anyway. Do not bypass the warning
 for a file obtained from an untrusted source.
+
+## What's New In 2.1.0
+
+- 设备协议库支持在线更新：设置 → 数据与维护 → 设备协议库点击“检查更新”后，
+  后台自动下载、校验签名并安装协议数据，界面显示进度条和当前阶段，完成后立即生效。
+- 协议数据每月更新，协议包可携带经过校验的声明式协议家族；校验失败或冲突时保留原协议库。
+- 关于页和设置页版本更新至 2.1.0。
 
 ## What's New In 2.0.0
 

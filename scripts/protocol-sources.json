@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "updated": "2026-12-31",
+  "sources": [
+    {
+      "rank": 1,
+      "repo": "wushuai0802/myfinder-device-battery",
+      "format": "myfinder-families",
+      "path": "engine/families/builtin",
+      "license": "AGPL-3.0-only",
+      "autoImport": true
+    },
+    {
+      "rank": 2,
+      "repo": "HeyOkay/HaloBattery",
+      "format": "python-providers",
+      "path": "providers",
+      "license": "MIT",
+      "autoImport": false,
+      "reason": "Python 实现，需移植为声明式协议"
+    },
+    {
+      "rank": 3,
+      "repo": "battery-hub/battery-hub",
+      "format": "javascript-drivers",
+      "path": "src/main/hid/drivers",
+      "license": "MIT",
+      "autoImport": false,
+      "reason": "JavaScript 实现，需移植为声明式协议"
+    },
+    {
+      "rank": 4,
+      "repo": "ferloom/Wireless-Device-Battery-Monitor",
+      "format": "application-code",
+      "path": "",
+      "license": "GPL-3.0-or-later",
+      "autoImport": false,
+      "reason": "仅作行为参考，无可直接导入的声明式协议"
+    },
+    {
+      "rank": 5,
+      "repo": "MoFeng2223/BrimDeck",
+      "format": "csharp-providers",
+      "path": "src/BrimDeck.Core/Brands",
+      "license": "Apache-2.0",
+      "autoImport": false,
+      "reason": "C# 实现，需移植为声明式协议"
+    },
+    {
+      "rank": 6,
+      "repo": "Sapd/HeadsetControl",
+      "format": "cpp-providers",
+      "path": "lib/devices",
+      "license": "GPL-3.0",
+      "autoImport": false,
+      "reason": "C++ 实现，需移植为声明式协议"
+    },
+    {
+      "rank": 7,
+      "repo": "openrazer/openrazer",
+      "format": "c-drivers",
+      "path": "driver",
+      "license": "GPL-2.0",
+      "autoImport": false,
+      "reason": "内核 C 驱动，需移植为声明式协议"
+    },
+    {
+      "rank": 8,
+      "repo": "seerge/g-helper",
+      "format": "csharp-providers",
+      "path": "app",
+      "license": "MIT",
+      "autoImport": false,
+      "reason": "C# 实现，需移植为声明式协议"
+    },
+    {
+      "rank": 9,
+      "repo": "OpenMouse-Project/mouse-protocol",
+      "format": "capture-notes",
+      "path": "",
+      "license": "see upstream",
+      "autoImport": false,
+      "reason": "协议资料与抓包记录，非声明式 JSON"
+    },
+    {
+      "rank": 10,
+      "repo": "RiskRunner0/blackshark-linux",
+      "format": "c-driver",
+      "path": "",
+      "license": "see upstream",
+      "autoImport": false,
+      "reason": "内核 C 驱动，需移植为声明式协议"
+    }
+  ]
+}

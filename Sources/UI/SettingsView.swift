@@ -194,6 +194,8 @@ struct SettingsView: View {
     @State private var diagnosticResult: String?
     @State private var diagnosticURL: URL?
     @State private var packResult: String?
+    @State private var packProgress: Double = 0
+    @State private var packStage: String = ""
     @State private var checkingPack = false
     @State private var showClearConfirmation = false
     @State private var revealUpdateCard = false
@@ -417,35 +419,60 @@ struct SettingsView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text("设备协议库")
                         .font(.system(size: 12))
                     Spacer()
-                    Button(checkingPack ? "同步中" : "检查更新") {
+                    Button(checkingPack
+                           ? "更新中 \(Int((packProgress * 100).rounded()))%"
+                           : "检查更新") {
                         checkingPack = true
+                        packProgress = 0
+                        packStage = "正在准备更新"
+                        packResult = nil
                         Task {
-                            let status = await DevicePackUpdater.checkAndInstall()
+                            let status = await DevicePackUpdater.checkAndInstall { progress in
+                                packProgress = progress.fraction
+                                packStage = progress.stage
+                            }
                             checkingPack = false
                             switch status {
                             case .upToDate(let version):
+                                packProgress = 1
+                                packStage = "已是最新"
                                 packResult = "已是最新 v\(version)"
                             case .installed(let version, let devices):
-                                packResult = "已更新到 v\(version)，共 \(devices) 个设备"
+                                packProgress = 1
+                                packStage = "更新完成"
+                                packResult = "已更新到 v\(version)，共 \(devices) 个协议设备记录"
                             case .unavailable(let reason):
+                                packProgress = 0
+                                packStage = ""
                                 packResult = reason
                             case .failed(let reason):
+                                packProgress = 0
+                                packStage = ""
                                 packResult = "更新失败：\(reason)"
                             }
                         }
                     }
-                    .disabled(checkingPack || !DevicePackUpdateConfig.isConfigured)
+                    .disabled(checkingPack)
                 }
                 Text("v\(HIDRuleRegistry.currentPack.version) · "
                      + "\(HIDRuleRegistry.availableDeviceCount) 个协议设备记录 · "
                      + HIDRuleRegistry.currentSource)
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
+                if checkingPack || packProgress > 0 {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ProgressView(value: min(max(packProgress, 0), 1))
+                            .progressViewStyle(.linear)
+                        Text("\(packStage) · \(Int((packProgress * 100).rounded()))%")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if !DevicePackUpdateConfig.isConfigured {
                     Text("未配置协议库更新源")
                         .font(.system(size: 10))
@@ -455,7 +482,7 @@ struct SettingsView: View {
                     Text(packResult)
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(3)
                 }
             }
 

@@ -7,8 +7,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TAG="${DEVICE_PACK_RELEASE_TAG:-device-pack}"
 BASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-PACK_PATH="$ROOT_DIR/Resources/device-pack.json"
-MANIFEST_PATH="$ROOT_DIR/build/device-pack-manifest.json"
+PACK_PATH="${DEVICE_PACK_PATH:-$ROOT_DIR/Resources/device-pack.json}"
+MANIFEST_PATH="${DEVICE_PACK_MANIFEST_PATH:-$ROOT_DIR/build/device-pack-manifest.json}"
 
 cd "$ROOT_DIR"
 "$ROOT_DIR/scripts/device-pack-tool.sh" sign \
@@ -20,8 +20,12 @@ cd "$ROOT_DIR"
 if ! gh release view "$TAG" >/dev/null 2>&1; then
   gh release create "$TAG" \
     --prerelease \
-    --title "OneBattery device protocol pack" \
-    --notes "Signed read-only device protocol metadata. This is not an application release."
+    --title "OneBattery 协议数据更新" \
+    --notes "每月更新协议数据"
+else
+  gh release edit "$TAG" \
+    --title "OneBattery 协议数据更新" \
+    --notes "每月更新协议数据"
 fi
 
 gh release upload "$TAG" \

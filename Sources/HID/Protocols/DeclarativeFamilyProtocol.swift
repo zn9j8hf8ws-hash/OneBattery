@@ -1,7 +1,7 @@
 import Foundation
 
-private struct RawFamily: Decodable {
-    struct Source: Decodable {
+struct RawFamily: Decodable, Sendable {
+    struct Source: Decodable, Sendable {
         let project: String?
         let url: String?
         let revision: String?
@@ -9,36 +9,36 @@ private struct RawFamily: Decodable {
         let evidence: String?
     }
 
-    struct Device: Decodable {
+    struct Device: Decodable, Sendable {
         let vendorId: String
         let productId: String
         let name: String
         let productString: String?
     }
 
-    struct Collection: Decodable {
+    struct Collection: Decodable, Sendable {
         let usagePage: String
         let usage: String
     }
 
-    struct Report: Decodable {
+    struct Report: Decodable, Sendable {
         let id: String
         let length: Int
     }
 
-    struct Reports: Decodable {
+    struct Reports: Decodable, Sendable {
         let input: Report?
         let output: Report?
         let feature: Report?
     }
 
-    struct Rule: Decodable {
+    struct Rule: Decodable, Sendable {
         let at: Int
         let eq: String
         let mask: String?
     }
 
-    struct RuleList: Decodable {
+    struct RuleList: Decodable, Sendable {
         let rules: [Rule]
 
         init(from decoder: Decoder) throws {
@@ -51,27 +51,27 @@ private struct RawFamily: Decodable {
         }
     }
 
-    struct Span: Decodable {
+    struct Span: Decodable, Sendable {
         let at: Int
         let count: Int
         let min: String
         let max: String
     }
 
-    struct Checksum: Decodable {
+    struct Checksum: Decodable, Sendable {
         let equals: String
         let sum: [Int]?
         let xor: [Int]?
     }
 
-    struct Percent: Decodable {
+    struct Percent: Decodable, Sendable {
         let at: Int
         let min: Int
         let max: Int
         let mask: String?
     }
 
-    struct Variant: Decodable {
+    struct Variant: Decodable, Sendable {
         let when: RuleList?
         let percent: Percent
         let charging: Rule?
@@ -80,7 +80,7 @@ private struct RawFamily: Decodable {
         let require: RuleList?
     }
 
-    struct Reply: Decodable {
+    struct Reply: Decodable, Sendable {
         let length: Int?
         let match: RuleList
         let spans: [Span]?
@@ -92,7 +92,7 @@ private struct RawFamily: Decodable {
         let variants: [Variant]?
     }
 
-    struct Gate: Decodable {
+    struct Gate: Decodable, Sendable {
         let request: String
         let match: RuleList
         let checksum: Checksum?
@@ -101,7 +101,7 @@ private struct RawFamily: Decodable {
         let length: Int?
     }
 
-    struct Read: Decodable {
+    struct Read: Decodable, Sendable {
         let name: String
         let transport: String
         let request: String?
@@ -401,6 +401,83 @@ private enum FamilyOutcome {
     case anomaly
 }
 
+enum DeclarativeFamilyValidator {
+    struct Summary {
+        let id: String
+        let name: String
+        let verificationLevel: VerificationLevel
+        let deviceCount: Int
+        let fingerprints: [String]
+    }
+
+    static func decode(data: Data) throws -> RawFamily {
+        do {
+            return try JSONDecoder().decode(RawFamily.self, from: data)
+        } catch {
+            throw ProtocolPackError.invalid("声明式协议 JSON 无法解析")
+        }
+    }
+
+    static func inspect(_ raw: RawFamily) throws -> Summary {
+        guard raw.schema == 1 else {
+            throw ProtocolPackError.invalid("不支持的声明式协议 schema")
+        }
+        guard !raw.id.isEmpty, raw.id.count <= 80 else {
+            throw ProtocolPackError.invalid("声明式协议 ID 为空或过长")
+        }
+        guard !raw.name.isEmpty, raw.name.count <= 80 else {
+            throw ProtocolPackError.invalid("声明式协议名称过长")
+        }
+        guard let family = CompiledFamily(raw), !family.devices.isEmpty else {
+            throw ProtocolPackError.invalid("声明式协议内容无效")
+        }
+        guard family.devices.count <= 500 else {
+            throw ProtocolPackError.invalid("声明式协议设备数量异常")
+        }
+        var seen = Set<String>()
+        var fingerprints = [String]()
+        for device in family.devices {
+            guard isHexID(device.vendorId), isHexID(device.productId) else {
+                throw ProtocolPackError.invalid("声明式协议 VID/PID 格式错误")
+            }
+            guard !device.name.isEmpty, device.name.count <= 80 else {
+                throw ProtocolPackError.invalid("声明式协议设备名称无效")
+            }
+            if let productString = device.productString,
+               productString.count > 80 {
+                throw ProtocolPackError.invalid("声明式协议产品名过长")
+            }
+            for collection in family.collections {
+                let match = ProtocolDeviceMatch(
+                    vendorId: device.vendorId.uppercased(),
+                    productId: device.productId.uppercased(),
+                    usagePage: String(format: "%04X", collection.page),
+                    usage: String(format: "%04X", collection.usage),
+                    inputBytes: family.input?.length,
+                    outputBytes: family.output?.length,
+                    productNameEquals: device.productString,
+                    interfaceNumber: family.interface,
+                    featureBytes: family.feature?.length)
+                let fingerprint = match.validationFingerprint
+                guard seen.insert(fingerprint).inserted else {
+                    throw ProtocolPackError.invalid("声明式协议包含相同匹配条件")
+                }
+                fingerprints.append(fingerprint)
+            }
+        }
+        return Summary(
+            id: raw.id,
+            name: raw.name,
+            verificationLevel: raw.verificationLevel,
+            deviceCount: family.devices.count,
+            fingerprints: fingerprints)
+    }
+
+    private static func isHexID(_ value: String) -> Bool {
+        value.count == 4 && value.allSatisfy(\.isHexDigit)
+    }
+}
+
 final class DeclarativeFamilyRegistry {
     static let shared = DeclarativeFamilyRegistry()
 
@@ -410,18 +487,66 @@ final class DeclarativeFamilyRegistry {
         let definition: ProtocolDeviceDefinition
     }
 
-    private let entries: [Entry]
+    private let lock = NSLock()
+    private var entries: [Entry] = []
 
     var deviceCount: Int {
-        Set(entries.map { "\($0.device.vendorId):\($0.device.productId):\($0.device.productString ?? $0.device.name)" }).count
+        lock.lock()
+        defer { lock.unlock() }
+        return Set(entries.map {
+            "\($0.device.vendorId):\($0.device.productId):\($0.device.productString ?? $0.device.name)"
+        }).count
+    }
+
+    var familyCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return Set(entries.map { $0.family.id }).count
     }
 
     private init() {
+        reloadFromStore()
+    }
+
+    func reload(pack: ProtocolPack) {
+        if let families = pack.families, !families.isEmpty {
+            replaceEntries(Self.buildEntries(from: families))
+        } else {
+            replaceEntries(Self.buildEntries(from: Self.loadBundledFamilies()))
+        }
+    }
+
+    private func reloadFromStore() {
+        if let cached = ProtocolPackStore.loadActive()?.pack,
+           let families = cached.families, !families.isEmpty {
+            replaceEntries(Self.buildEntries(from: families))
+        } else {
+            replaceEntries(Self.buildEntries(from: Self.loadBundledFamilies()))
+        }
+    }
+
+    private func replaceEntries(_ newEntries: [Entry]) {
+        lock.lock()
+        entries = newEntries
+        lock.unlock()
+    }
+
+    func protocols(matching context: HIDMatchContext) -> [HIDProtocol] {
+        lock.lock()
+        defer { lock.unlock() }
+        return entries.compactMap { entry in
+            guard entry.definition.match.matches(context) else { return nil }
+            return DeclarativeFamilyProtocol(
+                definition: entry.definition,
+                family: entry.family,
+                device: entry.device)
+        }
+    }
+
+    private static func buildEntries(from families: [RawFamily]) -> [Entry] {
         var all = [Entry]()
-        for url in Self.familyURLs() {
-            guard let data = try? Data(contentsOf: url),
-                  let raw = try? JSONDecoder().decode(RawFamily.self, from: data),
-                  let family = CompiledFamily(raw) else { continue }
+        for raw in families {
+            guard let family = CompiledFamily(raw) else { continue }
             for device in family.devices {
                 for (collectionIndex, collection) in family.collections.enumerated() {
                     let id = [
@@ -448,21 +573,18 @@ final class DeclarativeFamilyRegistry {
                         verificationLevel: family.verificationLevel,
                         match: match,
                         evidenceReference: family.evidence,
-                        unverified: ["MyFinder 声明式协议已迁入，待 macOS 实机复核"])
+                        unverified: ["声明式协议已迁入，待 macOS 实机复核"])
                     all.append(Entry(family: family, device: device, definition: definition))
                 }
             }
         }
-        entries = all
+        return all
     }
 
-    func protocols(matching context: HIDMatchContext) -> [HIDProtocol] {
-        entries.compactMap { entry in
-            guard entry.definition.match.matches(context) else { return nil }
-            return DeclarativeFamilyProtocol(
-                definition: entry.definition,
-                family: entry.family,
-                device: entry.device)
+    private static func loadBundledFamilies() -> [RawFamily] {
+        familyURLs().compactMap { url in
+            guard let data = try? Data(contentsOf: url) else { return nil }
+            return try? JSONDecoder().decode(RawFamily.self, from: data)
         }
     }
 

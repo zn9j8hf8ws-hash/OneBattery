@@ -1,6 +1,8 @@
-name: Publish Device Pack
+name: 每月更新协议数据
 
 on:
+  schedule:
+    - cron: "0 2 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -20,8 +22,10 @@ jobs:
           printf '%s' "$PRIVATE_KEY_BASE64" > "$RUNNER_TEMP/device-pack-private-key.txt"
           chmod 600 "$RUNNER_TEMP/device-pack-private-key.txt"
 
-      - name: Compile signing tool
-        run: xcrun swiftc -O scripts/device-pack-tool.swift -o "$RUNNER_TEMP/device-pack-tool"
+      - name: Sync protocol data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/sync-device-pack.py
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -29,11 +33,17 @@ jobs:
       - name: Verify application and protocol pack
         run: ./scripts/verify.sh
 
-      - name: Sign and publish pack
+      - name: Validate generated protocol pack
+        run: |
+          ./build/DerivedData/Build/Products/Debug/OneBattery.app/Contents/MacOS/OneBattery \
+            --device-pack-validate build/device-pack-sync/device-pack.json
+
+      - name: Sign and publish protocol pack
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           DEVICE_PACK_PRIVATE_KEY_FILE: ${{ runner.temp }}/device-pack-private-key.txt
+          DEVICE_PACK_PATH: ${{ github.workspace }}/build/device-pack-sync/device-pack.json
         run: |
           chmod +x scripts/publish-device-pack.sh
           ./scripts/publish-device-pack.sh
