@@ -141,6 +141,127 @@ def repo_head(repo):
         return "main"
 
 
+
+def _match_fingerprint(match):
+    parts = [
+        str(match.get("vendorId", "")).lower(),
+        str(match.get("productId", "")).lower(),
+        str(match.get("usagePage") or "").lower(),
+        str(match.get("usage") or "").lower(),
+        "" if match.get("inputBytes") is None else str(match.get("inputBytes")),
+        "" if match.get("outputBytes") is None else str(match.get("outputBytes")),
+        str(match.get("productNameContains") or "").lower(),
+        str(match.get("productNameEquals") or "").lower(),
+        "" if match.get("interfaceNumber") is None else str(match.get("interfaceNumber")),
+        "" if match.get("locationID") is None else str(match.get("locationID")),
+        "" if match.get("featureBytes") is None else str(match.get("featureBytes")),
+        str(match.get("physicalIDEquals") or "").lower(),
+    ]
+    return "|".join(parts)
+
+
+def _hex_id(value):
+    return isinstance(value, str) and len(value) == 4 and all(c in "0123456789abcdefABCDEF" for c in value)
+
+
+def validate_pack(pack):
+    if pack.get("schema") != 3:
+        raise ValueError("协议包 schema 必须为 3")
+    if not isinstance(pack.get("version"), int) or pack["version"] <= 0:
+        raise ValueError("协议包版本无效")
+    if not isinstance(pack.get("generatedFrom"), str) or len(pack["generatedFrom"]) > 200:
+        raise ValueError("协议包来源字段无效")
+    devices = pack.get("devices")
+    if not isinstance(devices, list) or not (1 <= len(devices) <= 2000):
+        raise ValueError("协议包设备数量异常")
+    fingerprints = set()
+    for device in devices:
+        match = device.get("match") or {}
+        if not _hex_id(match.get("vendorId")) or not (
+            match.get("productId") == "*" or _hex_id(match.get("productId"))
+        ):
+            raise ValueError(f"设备 VID/PID 无效: {device.get('id')}")
+        fp = _match_fingerprint(match)
+        if fp in fingerprints:
+            raise ValueError(f"协议包包含相同匹配条件: {device.get('id')}")
+        fingerprints.add(fp)
+    families = pack.get("families")
+    if not isinstance(families, list) or not (1 <= len(families) <= 200):
+        raise ValueError("协议包声明式家族数量异常")
+    family_ids = set()
+    for family in families:
+        if not isinstance(family, dict) or family.get("schema") != 1:
+            raise ValueError("声明式协议 schema 无效")
+        fid = family.get("id")
+        if not isinstance(fid, str) or not fid or len(fid) > 80 or fid in family_ids:
+            raise ValueError(f"声明式协议 ID 无效或重复: {fid}")
+        family_ids.add(fid)
+        if family.get("verificationLevel") != "C":
+            raise ValueError(f"在线协议只能以 C 级接入: {fid}")
+        if not isinstance(family.get("source"), dict):
+            raise ValueError(f"声明式协议缺少来源: {fid}")
+        collections = family.get("collections")
+        family_devices = family.get("devices")
+        reads = family.get("reads")
+        reports = family.get("reports") or {}
+        if not isinstance(collections, list) or not collections:
+            raise ValueError(f"声明式协议缺少集合: {fid}")
+        if not isinstance(family_devices, list) or not family_devices:
+            raise ValueError(f"声明式协议缺少设备: {fid}")
+        if not isinstance(reads, list) or not reads:
+            raise ValueError(f"声明式协议缺少读取定义: {fid}")
+        for collection in collections:
+            if not _hex_id(collection.get("usagePage")) or not _hex_id(collection.get("usage")):
+                raise ValueError(f"声明式协议集合无效: {fid}")
+        for read in reads:
+            transport = read.get("transport")
+            if transport not in ("output", "feature", "featureGet", "listen"):
+                raise ValueError(f"声明式协议包含非只读传输: {fid}")
+            if transport != "listen" and not read.get("request"):
+                raise ValueError(f"声明式协议缺少请求: {fid}")
+            reply = read.get("reply") or {}
+            if not reply.get("match") and not reply.get("rules") and not reply.get("variants"):
+                raise ValueError(f"声明式协议回复匹配无效: {fid}")
+            variants = reply.get("variants")
+            percents = []
+            if isinstance(variants, list):
+                percents = [v.get("percent") for v in variants if isinstance(v, dict)]
+            elif isinstance(reply.get("percent"), dict):
+                percents = [reply["percent"]]
+            if not percents:
+                raise ValueError(f"声明式协议缺少电量解析: {fid}")
+            for percent in percents:
+                if not isinstance(percent, dict):
+                    raise ValueError(f"声明式协议电量解析无效: {fid}")
+                pmin, pmax = percent.get("min"), percent.get("max")
+                if not isinstance(pmin, int) or not isinstance(pmax, int) or not (0 <= pmin <= pmax <= 100):
+                    raise ValueError(f"声明式协议电量范围无效: {fid}")
+        input_len = (reports.get("input") or {}).get("length")
+        output_len = (reports.get("output") or {}).get("length")
+        feature_len = (reports.get("feature") or {}).get("length")
+        interface = family.get("interface")
+        for device in family_devices:
+            if not _hex_id(device.get("vendorId")) or not _hex_id(device.get("productId")):
+                raise ValueError(f"声明式协议设备 ID 无效: {fid}")
+            if not isinstance(device.get("name"), str) or not device.get("name"):
+                raise ValueError(f"声明式协议设备名称无效: {fid}")
+            for collection in collections:
+                match = {
+                    "vendorId": device["vendorId"].upper(),
+                    "productId": device["productId"].upper(),
+                    "usagePage": collection["usagePage"].upper(),
+                    "usage": collection["usage"].upper(),
+                    "inputBytes": input_len,
+                    "outputBytes": output_len,
+                    "productNameEquals": device.get("productString"),
+                    "interfaceNumber": interface,
+                    "featureBytes": feature_len,
+                }
+                fp = _match_fingerprint(match)
+                if fp in fingerprints:
+                    raise ValueError(f"协议包包含相同匹配条件: {fid}")
+                fingerprints.add(fp)
+
 def main():
     base_pack = json.loads(BASE_PACK.read_text(encoding="utf-8"))
     local = load_local_families()
@@ -201,6 +322,7 @@ def main():
         "families": [merged[key] for key in sorted(merged)],
     }
 
+    validate_pack(pack)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     OUT_PACK.write_text(
         json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + "\n",

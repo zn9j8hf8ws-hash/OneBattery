@@ -11,11 +11,19 @@ PACK_PATH="${DEVICE_PACK_PATH:-$ROOT_DIR/Resources/device-pack.json}"
 MANIFEST_PATH="${DEVICE_PACK_MANIFEST_PATH:-$ROOT_DIR/build/device-pack-manifest.json}"
 
 cd "$ROOT_DIR"
-"$ROOT_DIR/scripts/device-pack-tool.sh" sign \
-  "$DEVICE_PACK_PRIVATE_KEY_FILE" \
-  "$PACK_PATH" \
-  "$BASE_URL/device-pack.json" \
-  "$MANIFEST_PATH"
+if [[ "$(uname -s)" == "Darwin" && -x /usr/bin/xcrun ]]; then
+  "$ROOT_DIR/scripts/device-pack-tool.sh" sign \
+    "$DEVICE_PACK_PRIVATE_KEY_FILE" \
+    "$PACK_PATH" \
+    "$BASE_URL/device-pack.json" \
+    "$MANIFEST_PATH"
+else
+  python3 "$ROOT_DIR/scripts/sign-device-pack.py" \
+    "$DEVICE_PACK_PRIVATE_KEY_FILE" \
+    "$PACK_PATH" \
+    "$BASE_URL/device-pack.json" \
+    "$MANIFEST_PATH"
+fi
 
 if ! gh release view "$TAG" >/dev/null 2>&1; then
   gh release create "$TAG" \

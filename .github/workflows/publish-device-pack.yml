@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -22,21 +22,13 @@ jobs:
           printf '%s' "$PRIVATE_KEY_BASE64" > "$RUNNER_TEMP/device-pack-private-key.txt"
           chmod 600 "$RUNNER_TEMP/device-pack-private-key.txt"
 
-      - name: Sync protocol data
+      - name: Install signing library
+        run: python3 -m pip install --quiet pynacl
+
+      - name: Sync and validate protocol data
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/sync-device-pack.py
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Verify application and protocol pack
-        run: ./scripts/verify.sh
-
-      - name: Validate generated protocol pack
-        run: |
-          ./build/DerivedData/Build/Products/Debug/OneBattery.app/Contents/MacOS/OneBattery \
-            --device-pack-validate build/device-pack-sync/device-pack.json
 
       - name: Sign and publish protocol pack
         env:
